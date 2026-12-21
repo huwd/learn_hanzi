@@ -44,6 +44,30 @@ def system_matched_chromedriver_path
   end
 end
 
+# Capybara 3.40.0 (still the latest release) ends ChromeDriver#reset! with
+# CDP Storage.clearDataForOrigin(origin: "*"). Chrome 159 validates the
+# origin and rejects the wildcard ("* is not a valid URL"), so every system
+# spec errors in its teardown. Swap that one call for equivalents Chrome
+# still accepts: clear every cookie in the browser, then clear the remaining
+# storage types for the app server's origin, the only origin specs store
+# anything in. Remove this once Capybara ships a fix.
+module CapybaraChromeWildcardClearFix
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+
+    other_types = params[:storageTypes].to_s.split(",") - [ "cookies" ]
+    base_url = Capybara.current_session.server&.base_url
+    return if other_types.empty? || base_url.nil?
+
+    super(cmd, origin: base_url, storageTypes: other_types.join(","))
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeWildcardClearFix)
+
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
   options.add_argument("--headless=new")
