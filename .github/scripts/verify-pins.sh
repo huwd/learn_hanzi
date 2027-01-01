@@ -5,7 +5,7 @@
 # (default: .github/workflows/*.yml and *.yaml):
 #
 # - a 40-character SHA must carry a `# TAG` comment, and the tag must
-#   resolve to that commit through the GitHub API;
+#   resolve, as a tag, to that commit through the GitHub API;
 # - any other ref must be a full version tag (vX.Y.Z) covered by
 #   .github/workflows/actions.lock; reusable workflow calls, which the
 #   lockfile does not lock, must use a SHA;
@@ -105,7 +105,10 @@ while IFS= read -r line; do
       status=1
       continue
     fi
-    if ! resolved=$(gh api "repos/$repo/commits/$comment" --jq .sha 2>/dev/null); then
+    # refs/tags/ so that only a tag resolves: the bare commits endpoint also
+    # accepts a branch name or a SHA, so `# main` or `# <the same SHA>` would
+    # pass without any release tag behind the pin.
+    if ! resolved=$(gh api "repos/$repo/commits/refs/tags/$comment" --jq .sha 2>/dev/null); then
       printf 'UNRESOLVED\t%s\t%s\t-\t%s\n' "$target" "$comment" "$latest"
       status=1
       continue
