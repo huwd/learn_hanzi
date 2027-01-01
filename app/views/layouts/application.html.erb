@@ -18,6 +18,12 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <%# Regular-script face for characters being taught. Split by unicode-range,
+        so a page only downloads the chunks for the characters it shows. %>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css"
+          integrity="sha384-usAwS4GuP3EymPRjfL7yc7ZFZZl45NeR7Lbl/krLMVINoRHVKYgQG/6WTGXNyNOH" crossorigin="anonymous">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -25,78 +31,42 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-gray-50 dark:bg-gray-900 transition-colors">
-    <header class="bg-gray-800 dark:bg-gray-950 text-white p-4">
-      <div class="container mx-auto flex justify-between items-center">
-        <h1 class="text-xl font-bold"><%= link_to "Learn Hanzi", root_path %></h1>
-        <nav class="flex items-center gap-6">
-          <% if authenticated? %>
-            <%= link_to "Review", review_path, class: "text-white hover:text-blue-300 font-medium transition-colors" %>
-            <%= link_to "Progress", learn_progress_path, class: "text-white hover:text-blue-300 font-medium transition-colors" %>
-            <div class="relative" data-controller="dropdown" data-action="click@window->dropdown#hide">
-              <button data-action="dropdown#toggle"
-                      class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300">
-                <%= Current.user.email_address[0].upcase %>
-              </button>
-              <div data-dropdown-target="menu"
-                   class="hidden absolute right-0 mt-2 w-44 rounded-lg bg-white dark:bg-gray-800 shadow-lg ring-1 ring-black/5 dark:ring-white/10 py-1 z-50">
-                <%= link_to new_anki_import_path,
-                      class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" do %>
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                  </svg>
-                  Import
-                <% end %>
-                <%= link_to settings_path,
-                      class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" do %>
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                  </svg>
-                  Settings
-                <% end %>
-                <% if Current.user.admin? %>
-                  <%= link_to admin_root_path,
-                        class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" do %>
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l5.654-4.654m5.5-5.5 2.5 2.5m-5 5L8.457 14.91" />
-                    </svg>
-                    Admin
-                  <% end %>
-                <% end %>
-                <div class="my-1 border-t border-gray-100 dark:border-gray-700"></div>
-                <%= button_to session_path, method: :delete,
-                      class: "w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700" do %>
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H2.25" />
-                  </svg>
-                  Sign out
-                <% end %>
-              </div>
-            </div>
-          <% else %>
-            <%= link_to "Login", sign_in_path, class: "text-white hover:underline" %>
-          <% end %>
-        </nav>
-      </div>
+  <body class="tool">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-header">
+      <nav aria-label="Main">
+        <%= link_to "Learn Hanzi", root_path, class: "site-name" %>
+        <% if authenticated? %>
+          <ul>
+            <li><%= nav_link_to "Review", review_path %></li>
+            <li><%= nav_link_to "Progress", learn_progress_path %></li>
+            <li><%= nav_link_to "Import", new_anki_import_path %></li>
+            <li><%= nav_link_to "Settings", settings_path %></li>
+            <% if Current.user.admin? %>
+              <li><%= nav_link_to "Admin", admin_root_path %></li>
+            <% end %>
+            <li><%= button_to "Sign out", session_path, method: :delete, class: "link-button", form_class: "inline" %></li>
+          </ul>
+        <% else %>
+          <ul>
+            <li><%= nav_link_to "Sign in", sign_in_path %></li>
+          </ul>
+        <% end %>
+      </nav>
     </header>
 
-    <% if flash[:notice].present? %>
-      <div class="container mx-auto px-5 mt-4">
-        <div class="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 px-4 py-3">
-          <p class="text-sm font-medium text-green-700 dark:text-green-400"><%= flash[:notice] %></p>
-        </div>
-      </div>
-    <% end %>
-    <% if flash[:alert].present? %>
-      <div class="container mx-auto px-5 mt-4">
-        <div class="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 px-4 py-3">
-          <p class="text-sm font-medium text-red-700 dark:text-red-400"><%= flash[:alert] %></p>
-        </div>
+    <% if flash[:notice].present? || flash[:alert].present? %>
+      <div class="mx-auto mt-5 px-5 max-w-[var(--measure-wide)] flex flex-col gap-3">
+        <% if flash[:notice].present? %>
+          <p class="notice" role="status"><%= flash[:notice] %></p>
+        <% end %>
+        <% if flash[:alert].present? %>
+          <p class="notice notice--error" role="alert"><%= flash[:alert] %></p>
+        <% end %>
       </div>
     <% end %>
 
-    <main class="container mx-auto mt-16 px-5 flex">
+    <main id="main" class="mx-auto mt-10 mb-16 px-5 max-w-[var(--measure-wide)] flex">
       <%= yield %>
     </main>
   </body>
