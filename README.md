@@ -13,39 +13,21 @@ The core idea: take a user's Anki flashcard collection and a Chinese dictionary 
 
 - Ruby 4.0.10 (see `.ruby-version`)
 - SQLite3
-- An Anki collection export (`.colpkg` file) — optional, but needed for learning history
+- An Anki collection export (`.colpkg` file) or a data export from production: optional, for your own learning history
 
 ## Setup
 
-```bash
-bundle install
-bin/rails db:schema:load
-```
-
-### Import the dictionary
-
-Download and import [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict):
+[docs/local-development.md](docs/local-development.md) covers the full setup:
+reference data, the local sign-in, and bringing in your own learning history.
+In short:
 
 ```bash
-bin/rails dictionary_download:cc_cedict
-bin/rails dictionary_import:cc_cedict
+bin/bootstrap          # gems, database, local admin user and reference data
+bin/oidc_stub          # local OIDC provider; leave running (install: bin/oidc_stub_setup)
+bin/dev                # app and Tailwind watcher on http://localhost:3000
 ```
 
-### Import HSK vocabulary tags
-
-```bash
-bin/rails tag_download:hsk
-bin/rails tag_import:hsk_2
-bin/rails tag_import:hsk_3
-```
-
-### Add custom dictionary entries
-
-A small number of HSK vocabulary items are not present in CC-CEDICT (multi-character phrases, erhua variants, modern terms). A curated set is included:
-
-```bash
-bin/rails dictionary_import:custom_entries
-```
+Sign in as `test-user` with the password `test-password`.
 
 ### Audit unresolved HSK 3.0 gaps
 
@@ -57,44 +39,14 @@ bin/rails tag_import:audit_hsk_3_gaps
 
 See `docs/DATA_GAPS.md` for current known counts and context.
 
-### Import SUBTLEX-CH frequency ranks
+### Connect an Anki collection directly
 
-Download and import frequency data used to populate `DictionaryEntry#frequency_rank`:
-
-```bash
-bin/rails frequency:download
-bin/rails frequency:import
-```
-
-### Connect your Anki collection
-
-Export a backup from Anki (`File → Export → Anki Collection Package`) and unzip it:
-
-```bash
-unzip -o your_collection.colpkg collection.anki21 -d tmp/anki/
-```
-
-The app reads the Anki SQLite file directly as a second, read-only database connection. The path is configured in `config/database.yml` (`tmp/anki/collection.anki21` for development).
-
-> **Note**: the Anki connection is marked `database_tasks: false` so Rails migration commands cannot overwrite your collection file.
-
-### Migrate Anki history into the app
-
-```bash
-bin/rails anki:migrate_to_models[your@email.com]
-```
-
-This reads cards and review logs from the Anki collection and writes `UserLearning` and `ReviewLog` records into the primary database. It is safe to re-run — all imports are idempotent.
-
-The migration targets the deck named `Mandarin: Vocabulary::a. HSK` and also picks up cards temporarily moved to Custom Study Sessions (via Anki's `odid` field).
-
-## Running the app
-
-```bash
-bin/rails server
-```
-
-Create an account at `http://localhost:3000/sign_up`.
+The app can read an Anki collection as a second, read-only database
+connection, configured in `config/database.yml`
+(`tmp/anki/collection.anki21` in development). The connection is marked
+`database_tasks: false` so Rails migration commands cannot overwrite your
+collection file. To copy its history into the app, see
+[Import from Anki](docs/local-development.md#import-from-anki).
 
 ## Running the tests
 

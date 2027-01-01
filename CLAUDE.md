@@ -18,8 +18,8 @@ When upgrading the version in `.claude/settings.json`, re-run this command to ke
 
 ### Workflow
 
-1. Start the dev server: `bin/rails server`
-2. **Authenticate first** — `@playwright/mcp` runs in headed mode so a browser window is visible. Navigate to `http://localhost:3000/sign_in` and complete the OIDC login in that window. The session cookie then persists for subsequent Playwright navigations in the same browser context.
+1. Start the OIDC stub (`bin/oidc_stub`) and the dev server (`bin/dev`). See `docs/local-development.md` for first-time setup, including `bin/bootstrap` for reference data.
+2. **Authenticate first** — navigate to `http://localhost:3000/sign_in`, choose "Sign in with PocketID", then fill `username` = `test-user` and `password` = `test-password` on the stub's page and submit. No human step is needed. The session cookie then persists for subsequent navigations in the same browser context.
 3. Navigate to the relevant route and use `browser_take_screenshot`, `browser_snapshot` (accessibility tree), or `browser_console_messages` to inspect state.
 
 ### Key routes for UI verification
