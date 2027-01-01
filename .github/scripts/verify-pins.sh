@@ -28,6 +28,16 @@ if (( $# == 0 )); then
   exit 1
 fi
 
+# Check every file up front: awk runs in a process substitution, whose exit
+# status set -e never sees, so a missing file would otherwise be skipped with
+# only a warning and the check would still pass.
+for file in "$@"; do
+  if [[ ! -f $file || ! -r $file ]]; then
+    echo "verify-pins: cannot read $file" >&2
+    exit 1
+  fi
+done
+
 lockfile=.github/workflows/actions.lock
 status=0
 seen=$'\n'
