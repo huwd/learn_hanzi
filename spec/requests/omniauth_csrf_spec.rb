@@ -27,7 +27,7 @@ RSpec.describe "OmniAuth CSRF protection middleware", type: :request do
 
   # Read the configured OIDC issuer the same way the initializer does, so the
   # discovery document's issuer field matches what OmniAuth validates against.
-  let(:oidc_issuer) { ENV.fetch("OIDC_ISSUER", "http://localhost:8080") }
+  let(:oidc_issuer) { ENV.fetch("OIDC_ISSUER", "http://localhost:8080/oidc") }
 
   # SWD (the discovery client used by omniauth-openid-connect) enforces HTTPS
   # when fetching the OpenID configuration document, so the WebMock stub must
