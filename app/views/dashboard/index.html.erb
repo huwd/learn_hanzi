@@ -1,54 +1,64 @@
-<div class="flex-grow max-w-4xl mx-auto w-full">
-  <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-200 mb-8">Dashboard</h1>
+<% content_for :title, "Learn Hanzi" %>
+
+<div class="w-full flow">
+  <header class="page-title">
+    <h1>Dashboard</h1>
+  </header>
 
   <% if @no_data %>
-    <div class="bg-white rounded-xl shadow-md p-8 text-center">
-      <h2 class="text-xl font-semibold text-gray-700 mb-3">No learning data yet</h2>
-      <p class="text-gray-500 mb-2">
-        Import your Anki collection to get started. Currently, only one deck is supported:
+    <section class="section flow max-w-[var(--measure)]" aria-labelledby="empty-heading">
+      <h2 id="empty-heading">No learning data yet</h2>
+      <p>
+        Import your Anki collection to get started. Only the
+        <code><%= AnkiImportService::DECK_NAME %></code> deck is supported.
+        If you don’t have it yet, <%= link_to "download it from AnkiWeb", "https://ankiweb.net/shared/info/775653465" %>.
       </p>
-      <p class="font-mono text-sm text-indigo-700 bg-indigo-50 rounded px-3 py-2 inline-block mb-6">
-        <%= AnkiImportService::DECK_NAME %>
-      </p>
-      <p class="text-gray-500 text-sm mb-6">
-        Don't have the deck yet?
-        <%= link_to "Download it from AnkiWeb", "https://ankiweb.net/shared/info/775653465",
-              class: "text-indigo-600 hover:underline" %>.
-      </p>
-      <div class="flex flex-wrap justify-center gap-4">
-        <%= link_to "Import Anki collection", new_anki_import_path,
-              class: "inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-6 py-3 transition-colors" %>
-        <%= link_to "Restore from export", new_data_import_path,
-              class: "inline-block bg-white hover:bg-gray-50 text-gray-700 font-semibold rounded-lg px-6 py-3 border border-gray-300 transition-colors" %>
+      <div class="button-group">
+        <%= link_to "Import Anki collection", new_anki_import_path, class: "button button--primary" %>
+        <%= link_to "Restore from export", new_data_import_path, class: "button" %>
       </div>
-    </div>
+    </section>
   <% else %>
 
   <%# Advisor narrative %>
-  <div class="bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700 rounded-xl px-5 py-4 mb-6">
-    <p class="text-sm text-indigo-800 dark:text-indigo-200 leading-relaxed">
-      <%= @advice.narrative %>
-    </p>
-    <% if @advice.leech_warning %>
-      <p class="mt-2 text-xs text-amber-700 dark:text-amber-400">
-        Some cards keep slipping back — they may benefit from a mnemonic or a fresh look rather than more repetition.
-      </p>
-    <% end %>
-    <% if @settings_nudge %>
-      <p class="mt-2 text-xs text-indigo-600 dark:text-indigo-400">
-        Your current session caps differ from our recommendation —
-        <%= link_to "adjust your settings", settings_path, class: "underline hover:no-underline" %>.
-      </p>
-    <% end %>
+  <div class="callout">
+    <div class="flow max-w-[var(--measure)]">
+      <p><%= @advice.narrative %></p>
+      <% if @advice.leech_warning %>
+        <p class="hint">
+          Some cards keep slipping back. They may need a mnemonic or a fresh look, not more repetition.
+        </p>
+      <% end %>
+      <% if @settings_nudge %>
+        <p class="hint">
+          Your session caps differ from the recommendation:
+          <%= link_to "adjust your settings", settings_path %>.
+        </p>
+      <% end %>
+    </div>
   </div>
 
-  <%# Top panels: New / Review / Progress %>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+  <% total_due = @learning_due + @review_due %>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
 
-    <%# New cards panel %>
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex flex-col">
-      <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-1">New</h2>
-      <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
+    <section class="section flex flex-col gap-4" aria-labelledby="review-heading">
+      <h2 id="review-heading">Review</h2>
+      <p class="hint">Cards due today</p>
+      <dl class="facts">
+        <dt>In progress</dt>
+        <dd class="tabular-nums"><%= @learning_due %></dd>
+        <dt>To review</dt>
+        <dd class="tabular-nums"><%= @review_due %></dd>
+      </dl>
+      <div class="mt-auto">
+        <%= link_to (total_due > 0 ? "Start review" : "No cards due"), review_path,
+              class: "button #{'button--primary' if total_due > 0}" %>
+      </div>
+    </section>
+
+    <section class="section flex flex-col gap-4" aria-labelledby="new-heading">
+      <h2 id="new-heading">New</h2>
+      <p class="hint">
         <% if @next_hsk_milestone.nil? %>
           Unseen cards available
         <% elsif @next_hsk_milestone[:complete] %>
@@ -57,7 +67,7 @@
           <%= pluralize(@next_hsk_milestone[:remaining_words], "word") %> until <%= @next_hsk_milestone[:tier_name] %> mastery
         <% end %>
       </p>
-      <div class="text-6xl font-extrabold text-gray-900 dark:text-gray-100 mb-6 text-center">
+      <p class="figure">
         <% if @next_hsk_milestone.nil? %>
           <%= @new_cards_count %>
         <% elsif @next_hsk_milestone[:complete] %>
@@ -65,110 +75,80 @@
         <% else %>
           <%= @next_hsk_milestone[:remaining_words] %>
         <% end %>
+      </p>
+      <div class="mt-auto">
+        <%= link_to (@new_cards_count > 0 ? "Start learning" : "Nothing new today"), review_path,
+              class: "button" %>
       </div>
-      <%= link_to review_path,
-            class: "mt-auto inline-block text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3 transition-colors" do %>
-        <%= @new_cards_count > 0 ? "Start learning" : "Nothing new today" %>
-      <% end %>
-    </div>
+    </section>
 
-    <%# Review panel %>
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex flex-col">
-      <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-1">Review</h2>
-      <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">Cards due for review today</p>
-      <dl class="space-y-3 flex-grow mb-6">
-        <div class="flex justify-between items-center">
-          <dt class="text-gray-600 dark:text-gray-400">In progress</dt>
-          <dd class="font-bold text-amber-500 text-lg"><%= @learning_due %></dd>
-        </div>
-        <div class="flex justify-between items-center">
-          <dt class="text-gray-600 dark:text-gray-400">To review</dt>
-          <dd class="font-bold text-blue-600 dark:text-blue-400 text-lg"><%= @review_due %></dd>
-        </div>
+    <section class="section flex flex-col gap-4" aria-labelledby="progress-heading">
+      <h2 id="progress-heading">Progress</h2>
+      <p class="hint">Where your cards are</p>
+      <dl class="facts">
+        <dt>Mastered</dt>
+        <dd class="tabular-nums"><%= number_with_delimiter(@state_counts[:mastered]) %></dd>
+        <dt>Learning</dt>
+        <dd class="tabular-nums"><%= number_with_delimiter(@state_counts[:learning]) %></dd>
+        <dt>Characters mastered</dt>
+        <dd class="tabular-nums"><%= number_with_delimiter(@mastered_characters_count) %></dd>
       </dl>
-      <% total_due = @learning_due + @review_due %>
-      <%= link_to review_path,
-            class: "mt-auto inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-5 py-3 transition-colors" do %>
-        <%= total_due > 0 ? "Start review" : "No cards due" %>
-      <% end %>
-    </div>
-
-    <%# Progress panel %>
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex flex-col">
-      <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-1">Progress</h2>
-      <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">Your learning state breakdown</p>
-      <dl class="space-y-3">
-        <div class="flex justify-between items-center">
-          <dt class="text-gray-600 dark:text-gray-400">Mastered</dt>
-          <dd class="font-bold text-green-600 text-lg"><%= @state_counts[:mastered] %></dd>
-        </div>
-        <div class="flex justify-between items-center">
-          <dt class="text-gray-600 dark:text-gray-400">Learning</dt>
-          <dd class="font-bold text-amber-500 text-lg"><%= @state_counts[:learning] %></dd>
-        </div>
-      </dl>
-      <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
-        <span class="text-gray-600 dark:text-gray-400">Characters mastered</span>
-        <span class="font-bold text-gray-900 dark:text-gray-100 text-lg"><%= @mastered_characters_count %></span>
+      <div class="mt-auto">
+        <%= link_to "See your progress", learn_progress_path %>
       </div>
-    </div>
+    </section>
 
   </div>
 
-  <%# Vocabulary progress section %>
-  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
-    <div class="mb-6">
-      <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300">Vocabulary</h2>
+  <section class="section flow" aria-labelledby="vocabulary-heading">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h2 id="vocabulary-heading">Vocabulary</h2>
+      <ul class="legend" aria-label="Bar key">
+        <li><span class="legend__swatch legend__swatch--mastered"></span>Mastered</li>
+        <li><span class="legend__swatch legend__swatch--learning"></span>Learning</li>
+        <li><span class="legend__swatch legend__swatch--new"></span>New</li>
+        <li><span class="legend__swatch legend__swatch--unseen"></span>Not started</li>
+      </ul>
     </div>
 
     <% if @vocabulary_sections.any? %>
-      <div class="space-y-8">
+      <div class="flow">
         <% @vocabulary_sections.each do |section| %>
           <div data-controller="collapsible">
-            <%# Version header with aggregate bar %>
-            <div class="flex items-center gap-4 mb-3">
-              <button data-action="click->collapsible#toggle"
-                      class="flex items-center gap-1 w-20 shrink-0 group">
-                <svg data-collapsible-target="chevron"
-                     class="rotate-90 w-3 h-3 text-gray-400 transition-transform shrink-0"
-                     viewBox="0 0 20 20" fill="currentColor">
+            <div class="grid grid-cols-[8rem_1fr_10rem] items-center gap-4">
+              <button type="button" class="disclosure" data-action="click->collapsible#toggle"
+                      data-collapsible-target="button">
+                <svg data-collapsible-target="chevron" class="rotate-90" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M7.293 4.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414-1.414L11.586 10 7.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
                 </svg>
-                <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide group-hover:text-blue-600 transition-colors truncate">
-                  <%= section[:version].name %>
-                </span>
+                <%= section[:version].name %>
               </button>
-              <div class="flex-grow">
-                <%= render "progress_bar", stats: section[:aggregate] %>
-              </div>
-              <span class="text-xs text-gray-400 dark:text-gray-500 shrink-0 w-24 text-right">
-                <%= section[:aggregate][:mastered] %> / <%= section[:aggregate][:total] %> mastered
+              <%= render "progress_bar", stats: section[:aggregate] %>
+              <span class="caption tabular-nums text-right">
+                <%= number_with_delimiter(section[:aggregate][:mastered]) %> / <%= number_with_delimiter(section[:aggregate][:total]) %> mastered
               </span>
             </div>
 
-            <%# Level rows %>
-            <div data-collapsible-target="content" class="space-y-2 pl-4 border-l-2 border-gray-100 dark:border-gray-700">
+            <ul data-collapsible-target="content" class="list-none mt-2">
               <% section[:levels].each do |level| %>
                 <% next if level[:stats][:total] == 0 %>
-                <div class="flex items-center gap-4">
-                  <%= link_to level[:tag].name, tag_path(level[:tag]),
-                        class: "text-sm text-gray-700 dark:text-gray-300 hover:text-blue-600 transition-colors w-16 shrink-0" %>
-                  <div class="flex-grow">
-                    <%= render "progress_bar", stats: level[:stats] %>
-                  </div>
-                  <span class="text-xs text-gray-400 dark:text-gray-500 shrink-0 w-24 text-right">
-                    <%= level[:stats][:mastered] %> / <%= level[:stats][:total] %>
+                <li class="grid grid-cols-[8rem_1fr_10rem] items-center gap-4 py-1">
+                  <span class="pl-6"><%= link_to level[:tag].name, tag_path(level[:tag]) %></span>
+                  <%= render "progress_bar", stats: level[:stats] %>
+                  <span class="caption tabular-nums text-right">
+                    <%= number_with_delimiter(level[:stats][:mastered]) %> / <%= number_with_delimiter(level[:stats][:total]) %>
                   </span>
-                </div>
+                </li>
               <% end %>
-            </div>
+            </ul>
           </div>
         <% end %>
       </div>
     <% else %>
-      <p class="text-gray-400 dark:text-gray-500 text-sm">No vocabulary lists yet.</p>
+      <p>No vocabulary lists yet.</p>
     <% end %>
-  </div>
+  </section>
 
   <% end %>
 </div>
