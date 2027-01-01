@@ -601,6 +601,89 @@
     font-weight: 700;
   }
 
+  /* App: a big number with its label, for at-a-glance counts. */
+  .figure {
+    font-size: var(--title);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* App: stacked proportion bar. Segments carry their own widths; the
+     paper-2 track shows through as "not started". Always shown with
+     numbers and a legend, never as the only carrier of the data. */
+  .meter {
+    display: flex;
+    height: 0.5rem;
+    overflow: hidden;
+    background: var(--paper-2);
+    border-radius: var(--corner);
+  }
+
+  .meter__mastered,
+  .legend__swatch--mastered {
+    background: var(--success);
+  }
+
+  .meter__learning,
+  .legend__swatch--learning {
+    background: var(--accent);
+  }
+
+  .meter__new,
+  .legend__swatch--new {
+    background: var(--rule-faint);
+  }
+
+  .legend__swatch--unseen {
+    background: var(--paper-2);
+    outline: var(--rule-thin) solid var(--rule-faint);
+    outline-offset: -1px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    list-style: none;
+    color: var(--ink-2);
+    font-size: max(0.875em, var(--text-min));
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .legend__swatch {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: var(--corner);
+  }
+
+  /* App: a heading-level toggle for a collapsible group. */
+  .disclosure {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .disclosure svg {
+    width: 0.75em;
+    height: 0.75em;
+    transition: transform 0.15s;
+  }
+
   /* ── Tables ───────────────────────────────────────────────────────── */
 
   .table-wrap {

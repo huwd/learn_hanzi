@@ -193,7 +193,7 @@ RSpec.describe "Dashboard", type: :request do
 
         it "shows words remaining until the next incomplete HSK tier" do
           get root_path
-          expect(response.body).to match(%r{<div class="text-6xl font-extrabold text-gray-900 dark:text-gray-100 mb-6 text-center">\s*1\s*</div>})
+          expect(response.body).to match(%r{<p class="figure">\s*1\s*</p>})
           expect(response.body).to include("1 word until HSK 1 mastery")
         end
 
@@ -205,7 +205,7 @@ RSpec.describe "Dashboard", type: :request do
           it "shows a clear completion state" do
             get root_path
             expect(response.body).to include("HSK 3.0 tiers mastered")
-            expect(response.body).to match(%r{<div class="text-6xl font-extrabold text-gray-900 dark:text-gray-100 mb-6 text-center">\s*0\s*</div>})
+            expect(response.body).to match(%r{<p class="figure">\s*0\s*</p>})
           end
         end
 
@@ -299,7 +299,7 @@ RSpec.describe "Dashboard", type: :request do
         it "shows deduplicated mastered character count in progress" do
           get root_path
           expect(response.body).to include("Characters mastered")
-          expect(response.body).to match(%r{Characters mastered</span>\s*<span[^>]*>2</span>})
+          expect(response.body).to match(%r{<dt>Characters mastered</dt>\s*<dd[^>]*>2</dd>})
         end
 
         it "does not render the old New row in progress" do
