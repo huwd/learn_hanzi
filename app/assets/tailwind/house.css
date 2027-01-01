@@ -1,0 +1,611 @@
+/*
+ * House style, ported from https://www.huwdiprose.co.uk/style/
+ *
+ * Tokens and component names match the site's stylesheet so the two can be
+ * compared side by side. Colours are roles, not values: every rule below
+ * refers to a token, and dark mode is handled once, by redefining tokens.
+ *
+ * App-specific additions (not on the site) are marked "App:".
+ */
+
+:root {
+  color-scheme: light dark;
+  --ink: #111111;
+  --ink-2: #555555;
+  --paper: #f5f7fa;
+  --paper-2: #e9edf3;
+  --rule-faint: #c5ccd6;
+  --accent: #2b4fb8;
+  --error: #a4001f;
+  --success: #1f6b3a;
+  --focus: var(--accent);
+  --current: var(--accent);
+  --primary: var(--ink);
+  --link-colour: var(--ink);
+  --link-underline: var(--accent);
+  --link-hover: var(--accent);
+  --link-visited: #7b3fa8;
+
+  --typeface-system:
+    system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue",
+    Arial, sans-serif;
+  --typeface-text: var(--typeface-system);
+  --typeface-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --typeface-han: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC",
+    "Microsoft YaHei", sans-serif;
+  --typeface-han-teach: "LXGW WenKai", "Kaiti SC", "STKaiti", KaiTi, serif;
+
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+
+  --rule-thin: 1px;
+  --rule: 2px;
+  --rule-heavy: 5px;
+  --focus-width: 3px;
+  --corner: 3px;
+  --target-min: 44px;
+  --measure: 43rem;
+  /* App: dashboards and tables need more room than prose. */
+  --measure-wide: 64rem;
+  --text-min: 0.875rem;
+
+  --text-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --leading: 1.6;
+  --flow: 1.25em;
+  --flow-break: 2em;
+  --flow-heading: 2em;
+  --flow-after-heading: 0.5em;
+  --title: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+  --title-leading: 1.15;
+  --title-tracking: -0.01em;
+  --h2: 1.5em;
+  --h3: 1.2em;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ececec;
+    --ink-2: #a3a3a3;
+    --paper: #171a23;
+    --paper-2: #1f2330;
+    --rule-faint: #3a4050;
+    --accent: #76cbff;
+    --link-visited: #d0a6ff;
+    --error: #ff8a9a;
+    --success: #7fd49a;
+  }
+}
+
+/* Tool density: the same tokens, tightened for apps. */
+.tool {
+  --text-size: 1rem;
+  --leading: 1.5;
+  --flow: 1em;
+  --flow-break: 1.5em;
+  --flow-heading: 1.5em;
+  --title: 2rem;
+  --h2: 1.35em;
+  --h3: 1.15em;
+}
+
+/* Expose tokens to Tailwind so layout utilities can use them:
+   text-ink, bg-paper-2, border-rule-faint, rounded-corner, font-hanzi… */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-rule-faint: var(--rule-faint);
+  --color-accent: var(--accent);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --font-sans: var(--typeface-system);
+  --font-mono: var(--typeface-mono);
+  --font-han: var(--typeface-han);
+  --font-hanzi: var(--typeface-han-teach);
+  --radius-corner: var(--corner);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body,
+  .tool {
+    font-family: var(--typeface-text);
+    font-size: var(--text-size);
+    line-height: var(--leading);
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* House links. Scoped to unclassed links so screens not yet moved to the
+     house style, whose links carry their own utility classes, are left as
+     they were. */
+  a:not([class]) {
+    color: var(--link-colour);
+    text-decoration: underline;
+    text-decoration-color: var(--link-underline);
+    text-decoration-thickness: var(--rule);
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: auto;
+  }
+
+  a:not([class]):visited {
+    text-decoration-color: var(--link-visited);
+  }
+
+  a:not([class]):hover {
+    color: var(--link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  a[aria-current] {
+    color: var(--current);
+    font-weight: 700;
+    text-decoration: underline currentColor;
+    text-decoration-thickness: var(--rule-heavy);
+    text-underline-offset: 0.3em;
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  h1 {
+    font-size: var(--title);
+    line-height: var(--title-leading);
+    letter-spacing: var(--title-tracking);
+  }
+
+  h2 {
+    font-size: var(--h2);
+  }
+
+  h3 {
+    font-size: var(--h3);
+  }
+
+  h4,
+  h5 {
+    font-size: 1em;
+  }
+
+  code,
+  kbd {
+    font-family: var(--typeface-mono);
+    font-size: 0.9em;
+  }
+
+  :lang(zh) {
+    font-family: var(--typeface-han);
+    letter-spacing: 0;
+  }
+
+  ruby rt {
+    font-family: var(--typeface-text);
+    font-size: 0.5em;
+  }
+}
+
+@layer components {
+  /* ── Flow: vertical rhythm between siblings ───────────────────────── */
+
+  .flow > * {
+    margin-block: 0;
+  }
+
+  .flow > * + * {
+    margin-top: var(--flow);
+  }
+
+  .flow > :is(h2, h3, h4, h5):not(:first-child) {
+    margin-top: var(--flow-heading);
+  }
+
+  .flow > :is(h2, h3, h4, h5) + * {
+    margin-top: var(--flow-after-heading);
+  }
+
+  .flow > :is(table, form, .panel, .section, .table-wrap),
+  .flow > :is(table, form, .panel, .section, .table-wrap) + * {
+    margin-top: var(--flow-break);
+  }
+
+  /* Page title with the short heavy rule beneath it. */
+  .page-title::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: var(--rule-heavy);
+    margin-top: var(--s-4);
+    background: var(--ink);
+  }
+
+  .meta,
+  .hint {
+    color: var(--ink-2);
+  }
+
+  .caption {
+    color: var(--ink-2);
+    font-size: max(0.875em, var(--text-min));
+  }
+
+  /* ── Site header ──────────────────────────────────────────────────── */
+
+  .skip-link {
+    position: absolute;
+    top: var(--s-2);
+    left: var(--s-2);
+    z-index: 1;
+    padding: var(--s-2) var(--s-4);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .site-header {
+    border-bottom: var(--rule-thin) solid var(--ink);
+  }
+
+  .site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-5);
+    max-width: var(--measure-wide);
+    margin: 0 auto;
+    padding: var(--s-4) var(--s-5);
+  }
+
+  .site-header ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    list-style: none;
+  }
+
+  .site-header .site-name {
+    margin-right: auto;
+    font-weight: 700;
+  }
+
+  .site-header a,
+  .site-header .link-button {
+    display: inline-block;
+    padding-block: var(--s-1);
+    color: var(--link-colour);
+    text-decoration: none;
+  }
+
+  .site-header a:hover,
+  .site-header .link-button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule);
+  }
+
+  .site-header a[aria-current] {
+    color: var(--current);
+    text-decoration: underline currentColor;
+    text-decoration-thickness: var(--rule-heavy);
+    text-underline-offset: 0.3em;
+  }
+
+  /* ── Notices ──────────────────────────────────────────────────────── */
+
+  /* App: flash messages. The site's error summary, with a success
+     variant, set off by a heavy left rule rather than a tinted box. */
+  .notice {
+    padding: var(--s-2) var(--s-4);
+    border-left: var(--rule-heavy) solid var(--success);
+    font-weight: 700;
+  }
+
+  .notice--error {
+    border-left-color: var(--error);
+  }
+
+  /* ── Buttons ──────────────────────────────────────────────────────── */
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-height: var(--target-min);
+    padding: var(--s-2) var(--s-4);
+    border: var(--rule) solid var(--ink);
+    border-radius: var(--corner);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .button--primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--paper);
+  }
+
+  .button--primary:hover {
+    background: transparent;
+    color: var(--primary);
+  }
+
+  /* App: square button holding only an icon, e.g. play audio. */
+  .button--icon {
+    width: var(--target-min);
+    padding: 0;
+  }
+
+  .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  /* App: a button that reads as a link, for actions inside running
+     content (show more, sign out). */
+  .link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link-colour);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--link-underline);
+    text-decoration-thickness: var(--rule);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .link-button:hover {
+    color: var(--link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  /* App: keyboard shortcut hint inside a button. */
+  .key {
+    min-width: 1.5em;
+    padding: 0 0.3em;
+    border: var(--rule-thin) solid currentColor;
+    border-radius: var(--corner);
+    font-family: var(--typeface-mono);
+    font-size: 0.75em;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  /* ── Status ───────────────────────────────────────────────────────── */
+
+  .status {
+    white-space: nowrap;
+  }
+
+  /* Only the state that needs attention is marked. */
+  .status--attention {
+    font-weight: 700;
+  }
+
+  .status--attention::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.4em;
+    background: var(--accent);
+    border-radius: var(--corner);
+  }
+
+  /* ── Surfaces ─────────────────────────────────────────────────────── */
+
+  /* A quiet surface for grouped content: the site's tool sample. */
+  .panel {
+    padding: var(--s-5);
+    background: var(--paper-2);
+    border-radius: var(--corner);
+  }
+
+  .panel h2 {
+    font-size: var(--h3);
+  }
+
+  /* A section opened by a rule: the site's specimen. */
+  .section {
+    padding-top: var(--s-4);
+    border-top: var(--rule) solid var(--ink);
+  }
+
+  /* App: a list whose items are divided by faint rules. */
+  .rule-list {
+    list-style: none;
+  }
+
+  .rule-list > li {
+    padding-block: var(--s-3);
+    border-bottom: var(--rule-thin) solid var(--rule-faint);
+  }
+
+  .rule-list > li:first-child {
+    padding-top: 0;
+  }
+
+  .rule-list > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  /* App: definition list of label/value pairs, labels bold. */
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .facts dt {
+    font-weight: 700;
+  }
+
+  /* ── Tables ───────────────────────────────────────────────────────── */
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--s-2) var(--s-3) var(--s-2) 0;
+    border-bottom: var(--rule-thin) solid var(--rule-faint);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .table thead th {
+    border-bottom: var(--rule) solid var(--ink);
+  }
+
+  .table .numeric {
+    text-align: right;
+  }
+
+  /* ── Chinese ──────────────────────────────────────────────────────── */
+
+  /* Characters being taught use the regular-script face. */
+  /* Regular script has one weight; never synthesise bold, even in headings. */
+  .hanzi,
+  .hanzi-display,
+  .review-card__hanzi {
+    font-weight: 400;
+    font-synthesis: none;
+  }
+
+  .hanzi {
+    font-family: var(--typeface-han-teach);
+    font-size: 1.25em;
+    line-height: 1.7;
+  }
+
+  .hanzi-display {
+    font-family: var(--typeface-han-teach);
+    font-size: 4rem;
+    line-height: 1.2;
+  }
+
+  /* App: pinyin set in the text face, in secondary ink. */
+  .pinyin {
+    color: var(--ink-2);
+  }
+
+  /* ── App: review card ─────────────────────────────────────────────── */
+
+  .review-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--s-7) var(--s-5) var(--s-6);
+    background: var(--paper-2);
+    border-radius: var(--corner);
+    text-align: center;
+  }
+
+  .review-card__hanzi {
+    font-family: var(--typeface-han-teach);
+    line-height: 1.1;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .review-card__answer {
+    width: 100%;
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: var(--rule-thin) solid var(--rule-faint);
+  }
+
+  /* Four equal answers; Good is the primary action. */
+  .ease-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s-3);
+  }
+
+  .ease-buttons form,
+  .ease-buttons .button {
+    width: 100%;
+  }
+
+  /* App: review outcomes. Again is the one that needs attention. */
+  .ease-dot {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .ease-dot--1 {
+    background: var(--error);
+  }
+
+  .ease-dot--2 {
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--rule) var(--ink);
+  }
+
+  .ease-dot--3 {
+    background: var(--ink);
+  }
+
+  .ease-dot--4 {
+    background: var(--success);
+  }
+}
