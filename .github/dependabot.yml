@@ -19,6 +19,14 @@ updates:
         - "minor"
         - "patch"
 
+# Workflow actions are locked in .github/workflows/actions.lock, which
+# Dependabot updates in the same pull request as the workflow.
+#
+# Dependabot cannot see tools installed by version inside run: steps or
+# scripts. Bump these by hand:
+# - github/gh-actions-lock extension: --pin in .github/workflows/verify-pins.yml
+# - Imposter CLI and engine: IMPOSTER_CLI_VERSION and IMPOSTER_ENGINE_VERSION
+#   in bin/oidc_stub_setup (the engine version is repeated in bin/oidc_stub)
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
