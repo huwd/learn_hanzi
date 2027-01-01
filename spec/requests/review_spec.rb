@@ -251,7 +251,7 @@ RSpec.describe "Review", type: :request do
 
       it "shows position and total" do
         get review_card_path
-        expect(response.body).to include("1 / 1")
+        expect(response.body).to include("Card 1 of 1")
       end
 
       it "renders a responsive adaptive card" do
