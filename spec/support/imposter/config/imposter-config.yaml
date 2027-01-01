@@ -34,6 +34,8 @@ config:
       client_secret: "dev-client-secret"
       redirect_uris:
         - "http://localhost:31337/auth/oidc/callback"
+        # Local development server (bin/dev), see docs/local-development.md
+        - "http://localhost:3000/auth/oidc/callback"
 
   jwt:
     algorithm: "RS256"

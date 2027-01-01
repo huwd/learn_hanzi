@@ -38,6 +38,14 @@ curl -fsSL -o "$tmp/checksums.txt" "$release_url/checksums.txt"
 ( cd "$tmp" && grep " $asset\$" checksums.txt | sha256sum -c - )
 
 tar xf "$tmp/$asset" -C "$tmp"
-sudo mv "$tmp/imposter" /usr/local/bin/imposter
+# CI installs system-wide. Set IMPOSTER_INSTALL_DIR to a directory on your
+# PATH that you own (for example ~/.local/bin) to install without sudo, which
+# is also the only option on NixOS, where /usr/local/bin is not on PATH.
+install_dir="${IMPOSTER_INSTALL_DIR:-/usr/local/bin}"
+if [ -w "$install_dir" ]; then
+  mv "$tmp/imposter" "$install_dir/imposter"
+else
+  sudo mv "$tmp/imposter" "$install_dir/imposter"
+fi
 
 imposter plugin install -d oidc-server -t native -v "$IMPOSTER_ENGINE_VERSION"
