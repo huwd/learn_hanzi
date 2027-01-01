@@ -1,52 +1,61 @@
-<div class="flex-grow max-w-2xl mx-auto w-full">
-  <h1 class="text-3xl font-bold text-gray-800 mb-8">Import Anki Collection</h1>
+<% content_for :title, "Import from Anki — Learn Hanzi" %>
 
-  <div class="bg-white rounded-xl shadow-md p-8 mb-6">
-    <p class="text-gray-500 text-sm mb-1">Supported deck:</p>
-    <p class="font-mono text-sm text-indigo-700 bg-indigo-50 rounded px-3 py-2 inline-block mb-2">
-      <%= AnkiImportService::DECK_NAME %>
-    </p>
-    <p class="text-gray-500 text-sm mb-6">
-      Don't have it yet?
-      <%= link_to "Download from AnkiWeb", "https://ankiweb.net/shared/info/775653465",
-            class: "text-indigo-600 hover:underline" %>.
-    </p>
+<div class="w-full flow max-w-[var(--measure)]">
+  <header class="page-title">
+    <h1>Import from Anki</h1>
+  </header>
 
-    <%= form_with url: anki_imports_path, multipart: true do |f| %>
-      <div class="mb-6">
-        <%= f.label :file, "Anki collection file (.anki21)",
-              class: "block text-sm font-medium text-gray-700 mb-2" %>
-        <%= f.file_field :file,
-              accept: ".anki21",
-              class: "block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" %>
-        <p class="mt-2 text-xs text-gray-400">Maximum file size: 50 MB</p>
-      </div>
-      <%= f.submit "Import",
-            class: "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-6 py-3 transition-colors cursor-pointer" %>
-    <% end %>
-  </div>
+  <p>
+    Copy your review history from an Anki collection into Learn Hanzi.
+    Only the <code><%= AnkiImportService::DECK_NAME %></code> deck is read.
+    If you don’t have it yet, <%= link_to "download it from AnkiWeb", "https://ankiweb.net/shared/info/775653465" %>.
+  </p>
+
+  <%= form_with url: anki_imports_path, multipart: true, class: "flow" do |f| %>
+    <div class="field">
+      <%= f.label :file, "Anki collection file" %>
+      <p class="hint" id="file-hint">
+        The <code>collection.anki21</code> file from inside an exported
+        <code>.colpkg</code> package. Up to 50 MB.
+      </p>
+      <%= f.file_field :file, accept: ".anki21", class: "input input--file",
+            aria: { describedby: "file-hint" } %>
+    </div>
+
+    <%= f.submit "Import", class: "button button--primary" %>
+  <% end %>
 
   <% if @recent_imports.any? %>
-    <div class="bg-white rounded-xl shadow-md p-6">
-      <h2 class="text-lg font-semibold text-gray-700 mb-4">Recent imports</h2>
-      <ul class="space-y-3">
-        <% @recent_imports.each do |import| %>
-          <li class="flex items-center justify-between text-sm">
-            <%= link_to import.created_at.to_fs(:short), anki_import_path(import),
-                  class: "text-indigo-600 hover:underline" %>
-            <span class="<%= import.complete? ? 'text-green-600' : import.failed? ? 'text-red-600' : 'text-amber-500' %> font-medium">
-              <%= import.state %>
-            </span>
-            <span class="text-gray-400">
-              <% if import.complete? %>
-                <%= import.cards_imported %> cards, <%= import.review_logs_imported %> review logs
-              <% elsif import.failed? %>
-                <%= import.error_message %>
-              <% end %>
-            </span>
-          </li>
-        <% end %>
-      </ul>
-    </div>
+    <section class="section flow" aria-labelledby="recent-imports-heading">
+      <h2 id="recent-imports-heading">Recent imports</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Started</th>
+              <th scope="col">State</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_imports.each do |import| %>
+              <tr>
+                <td><%= link_to import.created_at.to_fs(:short), anki_import_path(import) %></td>
+                <td>
+                  <span class="status <%= 'status--error' if import.failed? %>"><%= import.state %></span>
+                </td>
+                <td>
+                  <% if import.complete? %>
+                    <%= import.cards_imported %> cards, <%= import.review_logs_imported %> review logs
+                  <% elsif import.failed? %>
+                    <%= import.error_message %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
   <% end %>
 </div>
