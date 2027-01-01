@@ -1,0 +1,15 @@
+<ul class="rule-list">
+  <% anchors.each do |anchor| %>
+    <% rel_entry = anchor.user_learning.dictionary_entry %>
+    <% rel_meaning = rel_entry.flashcard_primary_meaning %>
+    <% also = anchor.matched_characters - exclude_characters %>
+    <li class="flex flex-wrap items-baseline gap-x-3">
+      <span class="hanzi" lang="zh"><%= rel_entry.text %></span>
+      <span class="pinyin"><%= rel_meaning&.pinyin %></span>
+      <span><%= rel_meaning&.text %></span>
+      <% if also.any? && exclude_characters.any? %>
+        <span class="caption">also shares <span lang="zh"><%= also.join("、") %></span></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

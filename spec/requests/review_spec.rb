@@ -320,9 +320,10 @@ RSpec.describe "Review", type: :request do
 
         get review_card_path
 
-        expect(response.body).to include("Words you already know related to")
-        expect(response.body).to include("Full token")
-        expect(response.body).to include("Char 学")
+        text = Nokogiri::HTML(response.body).text.squish
+        expect(text).to include("Words you know")
+        expect(text).to include("Containing 学习")
+        expect(text).to include("Sharing 学")
       end
 
       it "groups related anchors by shared character" do
@@ -333,7 +334,9 @@ RSpec.describe "Review", type: :request do
 
         get review_card_path
 
-        expect(response.body).to include("Character")
+        text = Nokogiri::HTML(response.body).text.squish
+        expect(text).to include("Sharing 学")
+        expect(text).to include("Sharing 习")
         expect(response.body).to include("学校")
         expect(response.body).to include("练习")
       end
@@ -346,9 +349,9 @@ RSpec.describe "Review", type: :request do
 
         get review_card_path
 
-        expect(response.body).to include("Match")
-        expect(response.body).to include("Full token")
-        expect(response.body).to include("Character")
+        text = Nokogiri::HTML(response.body).text.squish
+        expect(text).to include("Containing 学习")
+        expect(text).to include("Sharing 学")
       end
 
       it "shows each related entry once even when matching both strategies" do
@@ -369,7 +372,7 @@ RSpec.describe "Review", type: :request do
         get review_card_path
 
         expect(response.body.scan("习学").size).to eq(2)
-        expect(response.body).to include("Also matches 习")
+        expect(Nokogiri::HTML(response.body).text.squish).to include("also shares 习")
       end
 
       it "shows radical breakdown details" do
@@ -388,7 +391,7 @@ RSpec.describe "Review", type: :request do
 
         get review_card_path
 
-        expect(response.body).to include("Stroke order:")
+        expect(response.body).to include("Stroke order")
         expect(response.body).to include('data-controller="hanzi-writer"')
       end
 

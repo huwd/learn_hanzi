@@ -111,7 +111,7 @@ RSpec.describe "DictionaryEntries", type: :request do
         get dictionary_entry_path(dictionary_entry)
 
         expect(response.body).to include("Stroke Order")
-        expect(response.body).to include("Stroke order:")
+        expect(response.body).to include("Stroke order")
         expect(response.body).to include("Replay")
         expect(response.body).to include('data-controller="hanzi-writer"')
       end
