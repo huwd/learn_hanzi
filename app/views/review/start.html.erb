@@ -1,5 +1,10 @@
-<div class="flex flex-col items-center justify-center min-h-64 text-center">
-  <p class="text-2xl text-gray-500 dark:text-gray-400 mb-4">No cards due</p>
-  <p class="text-gray-400 dark:text-gray-500">Check back later or browse your vocabulary by tag.</p>
-  <%= link_to "Browse tags", tags_path, class: "mt-6 text-blue-600 hover:underline" %>
+<% content_for :title, "Review — Learn Hanzi" %>
+
+<div class="w-full flow max-w-[var(--measure)]">
+  <header class="page-title">
+    <h1>No cards due</h1>
+  </header>
+
+  <p>Check back later, or browse your vocabulary lists.</p>
+  <%= link_to "Browse vocabulary", tags_path, class: "button" %>
 </div>
