@@ -1,7 +1,5 @@
 module Admin
   class DashboardController < BaseController
-    TASK_TYPES_IN_ORDER = %w[cc_cedict custom_dictionary wiktionary unihan makemeahanzi_source hsk_tags audio_pronunciations frequency_data radicals stroke_order].freeze
-
     def index
       @tasks_by_type = AdminTask::VALID_TASK_TYPES.index_with do |type|
         AdminTask.latest_for(type)
@@ -13,7 +11,7 @@ module Admin
 
     def provision_all
       enqueued = 0
-      TASK_TYPES_IN_ORDER.each do |type|
+      AdminTask::PROVISIONING_ORDER.each do |type|
         task = AdminTask.create!(task_type: type, state: "pending")
         Admin::ProvisioningJob.perform_later(task.id)
         enqueued += 1
