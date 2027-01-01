@@ -26,16 +26,33 @@ When upgrading the version in `.claude/settings.json`, re-run this command to ke
 
 | Flow | Routes |
 |---|---|
-| Learn | `/learn` → `/learn/card` → `/learn/review` → `/learn/summary` |
+| Dashboard | `/` |
 | Review | `/review` → `/review/card` → `/review/summary` |
 | History | `/review/history` |
+| Progress | `/learn/progress` → `/learn/progress/trajectory/:bucket` |
+| Dictionary | `/dictionary_entries/:id` |
+| Vocabulary lists | `/tags` → `/tags/:id` |
+| Settings and imports | `/settings`, `/data_imports/new`, `/anki_imports/new` |
+| Admin | `/admin` |
+
+Check both colour schemes: every page follows `prefers-color-scheme`.
+
+### Styling
+
+Pages use the house style in `app/assets/tailwind/house.css`: colour tokens
+(`--ink`, `--paper`, `--accent` and so on) and components (`.button`,
+`.section`, `.panel`, `.field`, `.table`, `.callout`). Use tokens and
+components rather than Tailwind colour utilities, which don't follow dark
+mode. Tailwind stays available for layout (grid, flex, gap).
 
 ### Stimulus controllers
 
-- `card_flip_controller.js` — handles card reveal and keyboard shortcuts (1–4 ease keys) on both review flows
-- `learn_card_controller.js` — controls the learn card presentation
-- `collapsible_controller.js` — show/hide toggles (e.g. supplemental meanings)
-- `dropdown_controller.js` — dropdown menus
+- `card_flip_controller.js` — card reveal and keyboard shortcuts (space, 1–4 ease keys) on the review card
+- `hanzi_writer_controller.js` — stroke order animation, coloured from the house tokens
+- `progress_charts_controller.js` — coverage charts on `/learn/progress`, coloured from the house tokens
+- `collapsible_controller.js` — show/hide toggles (e.g. supplemental meanings, vocabulary groups)
+- `audio_player_controller.js` — pronunciation audio
+- `adaptive_card_text_controller.js` — scales long text to fit the review card
 
 After any frontend change: navigate to the affected route, take a screenshot, and check `browser_console_messages` for JS errors before marking the task complete.
 
