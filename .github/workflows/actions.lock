@@ -22,6 +22,8 @@ workflows:
         - 'docker/metadata-action@v6.2.0'
     '.github/workflows/ruby-version.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/verify-pins.yml':
+        - 'actions/checkout@v7.0.1'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
