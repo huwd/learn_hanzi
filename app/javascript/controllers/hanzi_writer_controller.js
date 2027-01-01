@@ -12,16 +12,48 @@ export default class extends Controller {
       return
     }
 
+    this.drawWriters()
+
+    this.redrawIfMoved = this.redrawIfMoved.bind(this)
+    document.addEventListener("turbo:load", this.redrawIfMoved)
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:load", this.redrawIfMoved)
+    this.teardownWriters()
+  }
+
+  drawWriters() {
+    this.drawnAt = this.pageUrl()
     this.writerRecords = this.canvasTargets.map((element) => this.buildWriter(element))
     this.startMode()
   }
 
-  disconnect() {
+  teardownWriters() {
     this.playbackToken += 1
     this.writerRecords.forEach(({ writer }) => {
       writer.cancelQuiz?.()
       writer.destroy?.()
     })
+    this.writerRecords = []
+  }
+
+  // hanzi-writer clips each animated stroke with
+  // clip-path: url("<page URL>#mask-n"), using the URL at the moment it draws.
+  // After a redirect, Turbo renders the new page before it updates the
+  // address bar, so writers drawn during that render point their masks at
+  // the old URL, where the browser cannot find them, and the strokes show
+  // unclipped. turbo:load fires once the URL is final: redraw if it moved.
+  redrawIfMoved() {
+    if (this.pageUrl() === this.drawnAt) return
+
+    this.teardownWriters()
+    this.canvasTargets.forEach((element) => element.replaceChildren())
+    this.drawWriters()
+  }
+
+  pageUrl() {
+    return window.location.href.replace(/#[^#]*$/, "")
   }
 
   async replay() {
