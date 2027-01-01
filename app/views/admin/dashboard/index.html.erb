@@ -5,18 +5,18 @@
   <% end %>
 <% end %>
 
-<div class="w-full max-w-4xl mx-auto space-y-8">
+<div class="w-full flow">
+  <header class="page-title">
+    <h1>Provisioning</h1>
+  </header>
 
-  <div class="flex items-center justify-between">
-    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Provisioning</h2>
-    <%= button_to admin_provision_all_path, method: :post,
-          class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors" do %>
-      Provision all
-    <% end %>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="hint">Reference data the app needs: dictionaries, HSK lists, audio and stroke order.</p>
+    <%= button_to "Provision all", admin_provision_all_path, method: :post, class: "button button--primary" %>
   </div>
 
   <%# Task cards %>
-  <div class="grid gap-4 sm:grid-cols-6">
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none" aria-label="Provisioning tasks">
 
     <%= render "task_card",
           label:     "CC-CEDICT dictionary",
@@ -93,45 +93,43 @@
           unit:      "entries with stroke data",
           blocked_reason: (@db_stats[:dictionary_entries].zero? ? "Import dictionary first" : nil) %>
 
-  </div>
+  </ul>
 
   <%# History log %>
-  <div>
-    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">History</h3>
+  <section class="section flow" aria-labelledby="history-heading">
+    <h2 id="history-heading">History</h2>
     <% if @history.empty? %>
-      <p class="text-sm text-gray-500 dark:text-gray-400">No tasks run yet.</p>
+      <p>No tasks run yet.</p>
     <% else %>
-      <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-        <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-          <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
             <tr>
-              <th class="px-4 py-3">Task</th>
-              <th class="px-4 py-3">State</th>
-              <th class="px-4 py-3">Started</th>
-              <th class="px-4 py-3">Duration</th>
-              <th class="px-4 py-3">Summary</th>
+              <th scope="col">Task</th>
+              <th scope="col">State</th>
+              <th scope="col">Started</th>
+              <th scope="col">Took</th>
+              <th scope="col">Summary</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody>
             <% @history.each do |task| %>
-              <tr class="bg-white dark:bg-gray-900">
-                <td class="px-4 py-3 font-medium"><%= task.task_type %></td>
-                <td class="px-4 py-3"><%= render "state_badge", state: task.state %></td>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400">
-                  <%= task.started_at&.strftime("%d %b %Y %H:%M") || "—" %>
-                </td>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400">
+              <tr>
+                <td class="font-bold whitespace-nowrap"><%= task.task_type %></td>
+                <td><%= render "state_badge", state: task.state %></td>
+                <td class="whitespace-nowrap"><%= task.started_at&.strftime("%d %b %Y %H:%M") || "—" %></td>
+                <td class="whitespace-nowrap">
                   <% if task.started_at && task.completed_at %>
                     <%= distance_of_time_in_words(task.started_at, task.completed_at) %>
                   <% else %>
                     —
                   <% end %>
                 </td>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400">
+                <td class="caption [overflow-wrap:anywhere] min-w-[16rem]">
                   <% if task.failed? %>
-                    <span class="text-red-600 dark:text-red-400 text-xs"><%= task.error_message %></span>
+                    <span class="status--error"><%= task.error_message %></span>
                   <% elsif task.summary.present? %>
-                    <span class="text-xs"><%= task.summary_hash.map { |k, v| "#{k}: #{v}" }.join(", ") %></span>
+                    <%= task.summary_hash.map { |k, v| "#{k}: #{v}" }.join(", ") %>
                   <% end %>
                 </td>
               </tr>
@@ -140,6 +138,6 @@
         </table>
       </div>
     <% end %>
-  </div>
+  </section>
 
 </div>
