@@ -684,6 +684,70 @@
     transition: transform 0.15s;
   }
 
+  /* App: a grid of characters, each a link to its entry. */
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--s-3);
+    list-style: none;
+  }
+
+  .char-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 6rem;
+    padding: var(--s-5) var(--s-2) var(--s-4);
+    background: var(--paper-2);
+    border: var(--rule) solid transparent;
+    border-radius: var(--corner);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .char-tile:hover {
+    border-color: var(--ink);
+  }
+
+  .char-tile__text {
+    font-family: var(--typeface-han-teach);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .char-tile__index,
+  .char-tile__rank {
+    position: absolute;
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .char-tile__index {
+    top: var(--s-1);
+    left: var(--s-2);
+  }
+
+  .char-tile__rank {
+    right: var(--s-2);
+    bottom: var(--s-1);
+  }
+
+  /* Due for review: the accent mark used for states needing attention. */
+  .char-tile .due-indicator {
+    position: absolute;
+    top: var(--s-2);
+    right: var(--s-2);
+    width: 0.6em;
+    height: 0.6em;
+    background: var(--accent);
+    border-radius: var(--corner);
+  }
+
   /* ── Tables ───────────────────────────────────────────────────────── */
 
   .table-wrap {
