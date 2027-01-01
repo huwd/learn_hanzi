@@ -13,6 +13,22 @@ class AdminTask < ApplicationRecord
   ].freeze
   VALID_STATES     = %w[pending running complete failed].freeze
 
+  # The order "Provision all" and `bin/rails provision:all` run tasks in.
+  # Later tasks read what earlier ones import, such as radicals and stroke
+  # order from the makemeahanzi source.
+  PROVISIONING_ORDER = %w[
+    cc_cedict
+    custom_dictionary
+    wiktionary
+    unihan
+    makemeahanzi_source
+    hsk_tags
+    audio_pronunciations
+    frequency_data
+    radicals
+    stroke_order
+  ].freeze
+
   validates :task_type, presence: true, inclusion: { in: VALID_TASK_TYPES }
   validates :state,     presence: true, inclusion: { in: VALID_STATES }
 
