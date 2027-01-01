@@ -1,31 +1,33 @@
-<div class="flex-grow max-w-4xl mx-auto w-full">
-  <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-200 mb-8">Settings</h1>
+<% content_for :title, "Settings — Learn Hanzi" %>
 
-  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8">
-    <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6">Session preferences</h2>
+<div class="w-full flow max-w-[var(--measure)]">
+  <header class="page-title">
+    <h1>Settings</h1>
+  </header>
+
+  <section class="section flow" aria-labelledby="session-heading">
+    <h2 id="session-heading">Review sessions</h2>
 
     <% if @advice.recommended_size != @user.session_size || @advice.recommended_new_cap != @user.new_cards_per_session %>
-      <div class="mb-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 p-4">
-        <p class="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">Advisor suggestion</p>
-        <p class="text-sm text-amber-700 dark:text-amber-400 mb-3">
-          Based on your recent learning patterns, we suggest session size
-          <strong><%= @advice.recommended_size %></strong> and
-          <strong><%= @advice.recommended_new_cap %></strong> new cards per session.
+      <div class="callout flow">
+        <h3>Advisor suggestion</h3>
+        <p>
+          Based on your recent reviews, try a session size of
+          <strong><%= @advice.recommended_size %></strong> with
+          <strong><%= @advice.recommended_new_cap %></strong> new cards.
         </p>
         <%= button_to "Align to recommendation", settings_path,
               method: :patch,
               params: { user: { session_size: @advice.recommended_size, new_cards_per_session: @advice.recommended_new_cap } },
-              class: "text-sm font-semibold text-amber-800 dark:text-amber-200 underline hover:no-underline bg-transparent border-0 p-0 cursor-pointer" %>
+              class: "button" %>
       </div>
     <% end %>
 
-    <%= form_with model: @user, url: settings_path, method: :patch do |f| %>
+    <%= form_with model: @user, url: settings_path, method: :patch, class: "flow" do |f| %>
       <% if @user.errors.any? %>
-        <div class="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 p-4">
-          <p class="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">
-            Please fix the following errors:
-          </p>
-          <ul class="list-disc list-inside space-y-1 text-sm text-red-600 dark:text-red-400">
+        <div class="error-summary flow" role="alert">
+          <h3>There is a problem</h3>
+          <ul class="list-disc pl-6">
             <% @user.errors.full_messages.each do |msg| %>
               <li><%= msg %></li>
             <% end %>
@@ -33,106 +35,75 @@
         </div>
       <% end %>
 
-      <div class="space-y-6">
-        <div>
-          <%= f.label :session_size, "Session size",
-                class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
-            Maximum number of cards per review session (1–100).
-          </p>
-          <%= f.number_field :session_size, min: 1, max: 100,
-                class: "w-32 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700
-                        text-gray-900 dark:text-gray-100 px-3 py-2 text-sm
-                        focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
-        </div>
-
-        <div>
-          <%= f.label :new_cards_per_session, "New cards per session",
-                class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
-            Maximum new cards per review session. Reduced automatically when overdue cards fill the queue.
-          </p>
-          <%= f.number_field :new_cards_per_session, min: 0,
-                class: "w-32 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700
-                        text-gray-900 dark:text-gray-100 px-3 py-2 text-sm
-                        focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
-        </div>
+      <div class="field">
+        <%= f.label :session_size, "Session size" %>
+        <p class="hint" id="session-size-hint">The most cards in one review session, from 1 to 100.</p>
+        <%= f.number_field :session_size, min: 1, max: 100, class: "input input--narrow",
+              aria: { describedby: "session-size-hint", invalid: @user.errors.include?(:session_size) } %>
       </div>
 
-      <div class="mt-8">
-        <%= f.submit "Save settings",
-              class: "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-6 py-3
-                      transition-colors cursor-pointer" %>
+      <div class="field">
+        <%= f.label :new_cards_per_session, "New cards per session" %>
+        <p class="hint" id="new-cards-hint">
+          The most new cards in one session. Fewer are added when overdue cards fill the session.
+        </p>
+        <%= f.number_field :new_cards_per_session, min: 0, class: "input input--narrow",
+              aria: { describedby: "new-cards-hint", invalid: @user.errors.include?(:new_cards_per_session) } %>
       </div>
+
+      <%= f.submit "Save session settings", class: "button button--primary" %>
     <% end %>
-  </div>
+  </section>
 
-  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 mt-8">
-    <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6">Privacy</h2>
+  <section class="section flow" aria-labelledby="privacy-heading">
+    <h2 id="privacy-heading">Privacy</h2>
 
-    <%= form_with model: @user, url: settings_path, method: :patch do |f| %>
-      <div class="flex items-start gap-3">
-        <%= f.check_box :telemetry_enabled,
-              class: "mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600
-                      text-indigo-600 focus:ring-indigo-500 cursor-pointer" %>
-        <div>
-          <%= f.label :telemetry_enabled, "Share diagnostic data",
-                class: "block text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer" %>
-          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            Attach your user ID and email to error reports sent to our error tracker.
-            Helps diagnose issues affecting your account. Off by default.
-          </p>
-        </div>
+    <%= form_with model: @user, url: settings_path, method: :patch, class: "flow" do |f| %>
+      <div class="field field--choice">
+        <%= f.check_box :telemetry_enabled, class: "checkbox",
+              aria: { describedby: "telemetry-hint" } %>
+        <%= f.label :telemetry_enabled, "Share diagnostic data" %>
+        <p class="hint" id="telemetry-hint">
+          Attach your user ID and email to error reports, to help diagnose problems
+          with your account. Off by default.
+        </p>
       </div>
 
-      <div class="mt-6">
-        <%= f.submit "Save privacy settings",
-              class: "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-6 py-3
-                      transition-colors cursor-pointer" %>
-      </div>
+      <%= f.submit "Save privacy settings", class: "button button--primary" %>
     <% end %>
-  </div>
+  </section>
 
-  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 mt-8">
-    <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6">Connected apps</h2>
-    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-      AI tools that have completed OAuth sign-in and can access your learning data via the MCP server.
+  <section class="section flow" aria-labelledby="apps-heading">
+    <h2 id="apps-heading">Connected apps</h2>
+    <p class="hint">
+      AI tools that have signed in with OAuth and can read your learning data through the MCP server.
     </p>
 
     <% if @connected_apps.any? %>
-      <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+      <ul class="rule-list">
         <% @connected_apps.each do |application, tokens| %>
-          <li class="py-4 flex items-center justify-between gap-4">
+          <li class="flex items-center justify-between gap-4">
             <div>
-              <p class="font-medium text-gray-800 dark:text-gray-200"><%= application.name %></p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
-                Connected <%= tokens.map(&:created_at).min.to_date %>
-              </p>
+              <p class="font-bold"><%= application.name %></p>
+              <p class="caption">Connected <%= tokens.map(&:created_at).min.to_date.to_fs(:long) %></p>
             </div>
             <%= button_to "Revoke", revoke_connected_app_path(application.id), method: :delete,
-                  class: "text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-500 bg-transparent border-0 p-0 cursor-pointer" %>
+                  class: "link-button link-button--danger",
+                  aria: { label: "Revoke #{application.name}" } %>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="text-sm text-gray-500 dark:text-gray-400">No AI tools are currently connected.</p>
+      <p>No AI tools are currently connected.</p>
     <% end %>
-  </div>
+  </section>
 
-  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 mt-8">
-    <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">Your data</h2>
-    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
-      Export all your learning progress as a JSON file, or restore from a previous export.
-    </p>
-    <div class="flex flex-wrap gap-4">
-      <%= link_to "Export data", data_export_path,
-            data: { turbo: false },
-            class: "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-2.5
-                    transition-colors text-sm" %>
-      <%= link_to "Import data", new_data_import_path,
-            class: "bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600
-                    text-gray-700 dark:text-gray-300 font-semibold rounded-lg px-5 py-2.5
-                    border border-gray-300 dark:border-gray-600 transition-colors text-sm" %>
+  <section class="section flow" aria-labelledby="data-heading">
+    <h2 id="data-heading">Your data</h2>
+    <p>Export all your learning progress as a JSON file, or restore it from an earlier export.</p>
+    <div class="button-group">
+      <%= link_to "Export data", data_export_path, data: { turbo: false }, class: "button" %>
+      <%= link_to "Import data", new_data_import_path, class: "button" %>
     </div>
-  </div>
+  </section>
 </div>
