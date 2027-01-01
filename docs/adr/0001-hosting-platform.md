@@ -178,6 +178,7 @@ none of which are blockers at this app's scale.
 ## Decision
 
 **Option C: Self-hosted.** Docker Compose + GHCR. See the self-hosted section
-above for the full architecture. The Kamal config (`config/deploy.yml`) is
-retained in the repository for reference; a hosted VPS remains a viable
-fallback if circumstances change.
+above for the full architecture. A hosted VPS remains a viable fallback if
+circumstances change. The Kamal config (`config/deploy.yml`, `.kamal/`) was
+removed in #484, because the unused `kamal` gem broke the production image
+build; recover it from commit 9f37fe2 if a Kamal deploy is needed.
