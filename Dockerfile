@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # check=error=true;skip=InvalidDefaultArgInFrom
 
-# This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
+# This Dockerfile is designed for production, not development. Build'n'run by hand:
 # docker build -t learn_hanzi .
 # docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name learn_hanzi learn_hanzi
 
