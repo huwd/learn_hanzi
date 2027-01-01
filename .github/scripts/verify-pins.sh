@@ -98,6 +98,9 @@ while IFS= read -r line; do
     printf 'UNPINNED\t%s\t%s\t-\t%s\n' "$target" "$ref" "$latest"
     status=1
   fi
-done < <(cat -- "$@")
+# awk, not cat, so that each file's last line ends in a newline: `read` drops
+# a final line without one, and cat would join it to the next file's first
+# line, so a floating ref there would go unchecked.
+done < <(awk 1 "$@")
 
 exit "$status"
