@@ -419,6 +419,112 @@
     opacity: 0.7;
   }
 
+  /* ── Forms (App:) ─────────────────────────────────────────────────── */
+
+  /* One question: label, optional hint, control, optional error. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
+  }
+
+  .field > label,
+  .field__label {
+    font-weight: 700;
+  }
+
+  .field .hint {
+    max-width: var(--measure);
+  }
+
+  /* A checkbox or radio sits beside its label, hint beneath the label. */
+  .field--choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--s-3);
+    align-items: start;
+  }
+
+  .field--choice > :not(input) {
+    grid-column: 2;
+  }
+
+  .input {
+    min-height: var(--target-min);
+    padding: var(--s-2) var(--s-3);
+    border: var(--rule) solid var(--ink);
+    border-radius: var(--corner);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .input--narrow {
+    width: 8ch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .input[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+
+  /* File inputs: the picker button takes the house button look. */
+  .input--file {
+    min-height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .input--file::file-selector-button {
+    min-height: var(--target-min);
+    margin-right: var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    border: var(--rule) solid var(--ink);
+    border-radius: var(--corner);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .input--file::file-selector-button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15em;
+    accent-color: var(--ink);
+  }
+
+  /* Errors for a whole form, listed above it. */
+  .error-summary {
+    padding: var(--s-4);
+    border: var(--rule-heavy) solid var(--error);
+  }
+
+  .error-summary h2 {
+    font-size: var(--h3);
+  }
+
+  /* App: advice the reader may act on, set apart by the accent rule. */
+  .callout {
+    padding: var(--s-4);
+    border-left: var(--rule-heavy) solid var(--accent);
+    background: var(--paper-2);
+  }
+
+  /* App: a destructive action inside running content. */
+  .link-button--danger {
+    color: var(--error);
+    text-decoration-color: currentColor;
+  }
+
   /* ── Status ───────────────────────────────────────────────────────── */
 
   .status {
@@ -438,6 +544,12 @@
     margin-right: 0.4em;
     background: var(--accent);
     border-radius: var(--corner);
+  }
+
+  /* App: a failed state. Error colour, and the word carries the meaning. */
+  .status--error {
+    color: var(--error);
+    font-weight: 700;
   }
 
   /* ── Surfaces ─────────────────────────────────────────────────────── */
