@@ -66,9 +66,9 @@ class ProgressController < ApplicationController
     render json: {
       labels: timeline[:labels],
       series: [
-        { label: "Established", color: "rgb(67, 56, 202)",   values: timeline[:series][:established] },
-        { label: "Developing",  color: "rgb(99, 102, 241)",  values: timeline[:series][:developing] },
-        { label: "Emerging",    color: "rgb(165, 180, 252)", values: timeline[:series][:emerging] }
+        { label: "Established", tone: 1.0,  values: timeline[:series][:established] },
+        { label: "Developing",  tone: 0.55, values: timeline[:series][:developing] },
+        { label: "Emerging",    tone: 0.25, values: timeline[:series][:emerging] }
       ]
     }
   end
@@ -129,8 +129,8 @@ class ProgressController < ApplicationController
     render json: {
       labels: timeline[:labels],
       series: [
-        { label: "Established", color: "rgb(15, 118, 110)",  values: timeline[:series][:established] },
-        { label: "Touched",     color: "rgb(94, 234, 212)",  values: timeline[:series][:touched] }
+        { label: "Established", tone: 1.0,  values: timeline[:series][:established] },
+        { label: "Touched",     tone: 0.3,  values: timeline[:series][:touched] }
       ]
     }
   end

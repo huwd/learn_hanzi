@@ -1,43 +1,19 @@
 module ProgressHelper
+  # Only the buckets that need attention are marked, as elsewhere in the
+  # house style: words that keep relapsing, and words that never graduate.
   TRAJECTORY_TILES = {
     Mastery::Trajectory::STABLE => {
-      label: "Stable",
-      description: "holding well",
-      icon: :check,
-      card: "bg-green-50 dark:bg-green-900/30",
-      accent: "text-green-700 dark:text-green-400",
-      icon_bg: "bg-green-600 dark:bg-green-500"
+      label: "Stable", description: "holding well", attention: false
     },
     Mastery::Trajectory::RECOVERING => {
-      label: "Recovering",
-      description: "one lapse, not yet regraduated",
-      icon: :dot,
-      card: "bg-amber-50 dark:bg-amber-900/30",
-      accent: "text-amber-700 dark:text-amber-400",
-      icon_bg: "bg-amber-600 dark:bg-amber-500"
+      label: "Recovering", description: "one lapse, not yet regraduated", attention: false
     },
     Mastery::Trajectory::CHRONIC => {
-      label: "Chronic",
-      description: "graduated, relapsed twice+",
-      icon: :zigzag,
-      card: "bg-orange-50 dark:bg-orange-900/30",
-      accent: "text-orange-700 dark:text-orange-400",
-      icon_bg: "bg-orange-600 dark:bg-orange-500"
+      label: "Chronic", description: "graduated, relapsed twice or more", attention: true
     },
     Mastery::Trajectory::STALLED => {
-      label: "Stalled",
-      description: "never graduated, ease flat",
-      icon: :dot,
-      card: "bg-red-50 dark:bg-red-900/30",
-      accent: "text-red-700 dark:text-red-400",
-      icon_bg: "bg-red-600 dark:bg-red-500"
+      label: "Stalled", description: "never graduated, ease flat", attention: true
     }
-  }.freeze
-
-  ICONS = {
-    check: '<path d="M3 8.5l3 3 7-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    dot: '<path d="M8 4v5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="white"/>',
-    zigzag: '<path d="M2 12l3-4 3 2.5L13 4" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   }.freeze
 
   TRAJECTORY_SORT_COLUMNS = {
@@ -53,10 +29,6 @@ module ProgressHelper
     TRAJECTORY_TILES.fetch(key)
   end
 
-  def trajectory_icon(type)
-    tag.svg(raw(ICONS.fetch(type)), viewBox: "0 0 16 16", class: "w-3 h-3", "aria-hidden": "true") # rubocop:disable Rails/OutputSafety
-  end
-
   # Toggles asc/desc on a repeat click of the same column; any other column
   # always starts from asc.
   def trajectory_sort_link(column, label)
@@ -64,8 +36,14 @@ module ProgressHelper
     next_direction = active && @direction != "desc" ? "desc" : "asc"
     arrow = active ? (@direction == "desc" ? " ▼" : " ▲") : ""
 
-    link_to "#{label}#{arrow}", trajectory_page_path(sort: column, direction: next_direction, page: 1),
-      class: [ "hover:underline", ("font-semibold text-indigo-600 dark:text-indigo-400" if active) ].compact.join(" ")
+    link_to "#{label}#{arrow}", trajectory_page_path(sort: column, direction: next_direction, page: 1)
+  end
+
+  # For the column header: tells assistive technology how the table is sorted.
+  def trajectory_aria_sort(column)
+    return "none" unless @sort == column
+
+    @direction == "desc" ? "descending" : "ascending"
   end
 
   def trajectory_page_path(page:, sort: @sort, direction: @direction)
