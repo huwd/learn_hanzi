@@ -23,19 +23,19 @@ RSpec.describe "DictionaryEntries", type: :request do
 
         get dictionary_entry_path(dictionary_entry)
 
-        expect(response.body).to include("FREQUENCY #42")
+        expect(response.body).to include("Frequency rank 42")
       end
 
       it "shows frequency as unavailable when absent" do
         get dictionary_entry_path(dictionary_entry)
 
-        expect(response.body).to include("FREQUENCY N/A")
+        expect(response.body).to include("Frequency rank not known")
       end
 
       context "when the user has no learning record" do
         it "shows the not-started state" do
           get dictionary_entry_path(dictionary_entry)
-          expect(response.body).to include("NOT STARTED")
+          expect(response.body).to include("Not started")
         end
 
         it "does not render the review history section" do
@@ -51,7 +51,7 @@ RSpec.describe "DictionaryEntries", type: :request do
 
         it "shows the learning state badge" do
           get dictionary_entry_path(dictionary_entry)
-          expect(response.body).to include("LEARNING")
+          expect(response.body).to include("<dd>Learning</dd>")
         end
 
         it "does not render the review history section when there are no logs" do
@@ -99,7 +99,6 @@ RSpec.describe "DictionaryEntries", type: :request do
 
         get dictionary_entry_path(dictionary_entry)
 
-        expect(response.body).to include("Radical Breakdown")
         expect(response.body).to include("Character components")
         expect(response.body).to include("讠")
         expect(response.body).to include("speech")
@@ -110,7 +109,6 @@ RSpec.describe "DictionaryEntries", type: :request do
 
         get dictionary_entry_path(dictionary_entry)
 
-        expect(response.body).to include("Stroke Order")
         expect(response.body).to include("Stroke order")
         expect(response.body).to include("Replay")
         expect(response.body).to include('data-controller="hanzi-writer"')
@@ -119,7 +117,7 @@ RSpec.describe "DictionaryEntries", type: :request do
       it "omits the stroke order section when no data is available" do
         get dictionary_entry_path(dictionary_entry)
 
-        expect(response.body).not_to include("Stroke Order")
+        expect(response.body).not_to include("Stroke order")
       end
 
       it "shows a play button when pronunciation audio is available" do
@@ -145,7 +143,7 @@ RSpec.describe "DictionaryEntries", type: :request do
 
         get dictionary_entry_path(dictionary_entry)
 
-        expect(response.body).to include("Stroke Order")
+        expect(response.body).to include("Stroke order")
         expect(response.body).to include('data-character="学"')
         expect(response.body).to include('data-character="习"')
       end

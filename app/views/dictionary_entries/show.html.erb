@@ -1,45 +1,9 @@
 <% content_for :title, "#{@dictionary_entry.text} — Learn Hanzi" %>
 
-<% content_for :head do %>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Ma+Shan+Zheng&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    .de-char    { line-height: 1; text-rendering: optimizeLegibility; }
-    .de-lora    { font-family: 'Lora', Georgia, 'Times New Roman', serif; }
-    .de-mono    { font-family: 'Space Mono', 'Courier New', monospace; }
-
-    .de-hero {
-      background:
-        radial-gradient(ellipse at 20% 60%, rgba(220,38,38,0.07) 0%, transparent 55%),
-        linear-gradient(150deg, #131c2e 0%, #0d1117 100%);
-    }
-
-    .de-state-new        { background: rgba(59,130,246,0.12);  border-color: rgba(59,130,246,0.35);  color: #93c5fd; }
-    .de-state-learning   { background: rgba(245,158,11,0.12);  border-color: rgba(245,158,11,0.35);  color: #fcd34d; }
-    .de-state-mastered   { background: rgba(34,197,94,0.12);   border-color: rgba(34,197,94,0.35);   color: #86efac; }
-    .de-state-suspended  { background: rgba(107,114,128,0.12); border-color: rgba(107,114,128,0.35); color: #9ca3af; }
-    .de-state-unstarted  { background: rgba(107,114,128,0.08); border-color: rgba(107,114,128,0.25); color: #6b7280; }
-
-    .de-ease-1 { background: #ef4444; }
-    .de-ease-2 { background: #f97316; }
-    .de-ease-3 { background: #22c55e; }
-    .de-ease-4 { background: #3b82f6; }
-
-    .de-future {
-      border: 1px dashed rgba(75,85,99,0.45);
-      background: rgba(17,24,39,0.4);
-    }
-  </style>
-<% end %>
-
 <% audio_pronunciation = @dictionary_entry.primary_audio_pronunciation %>
-
-<div class="w-full max-w-4xl mx-auto pb-20">
-
-  <%# ── Back nav ──────────────────────────────────────────── %>
-  <div class="mb-6">
-    <% back_url = begin
+<% pinyins = @meanings.map(&:pinyin).uniq %>
+<% source_names = @meanings.map { |m| m.source&.name }.compact.uniq %>
+<% back_url = begin
        referer = request.referer
        if referer.present?
          referer_uri = URI.parse(referer)
@@ -53,303 +17,154 @@
      rescue URI::InvalidURIError
        nil
      end || root_path %>
-  <%= link_to "← back", back_url,
-          class: "de-mono text-[11px] text-gray-600 hover:text-red-400 transition-colors tracking-[0.18em] uppercase" %>
-  </div>
 
-  <%# ── Character hero ────────────────────────────────────── %>
-  <div class="de-hero rounded-2xl p-8 mb-4 border border-gray-700/40 relative overflow-hidden">
+<article class="w-full flex flex-col gap-8">
+  <p><%= link_to "← Back", back_url %></p>
 
-    <%# Ghost character in background %>
-    <div class="de-char font-hanzi absolute -right-6 -top-4 text-[11rem] leading-none text-white/[0.04] select-none pointer-events-none" aria-hidden="true">
-      <%= @dictionary_entry.text %>
-    </div>
-
-    <div class="relative flex items-start justify-between gap-6">
-
-      <%# Left: character + pinyin %>
-      <div class="flex items-start gap-3">
-        <div>
-        <h1 class="de-char font-hanzi text-[6.5rem] text-gray-50 mb-3" lang="zh">
-          <%= @dictionary_entry.text %>
-        </h1>
-        <% @meanings.map(&:pinyin).uniq.each do |pinyin| %>
-          <p class="de-mono text-amber-400 text-lg tracking-[0.25em]"><%= pinyin %></p>
-        <% end %>
-        </div>
-        <% if audio_pronunciation %>
-          <div class="pt-2">
+  <header class="page-title">
+    <div class="flex flex-wrap items-end gap-x-8 gap-y-3">
+      <h1 class="hanzi-display text-[7rem] leading-none" lang="zh"><%= @dictionary_entry.text %></h1>
+      <div class="flex flex-col gap-2 pb-2">
+        <div class="flex items-center gap-3">
+          <p class="pinyin text-2xl"><%= safe_join(pinyins, " · ") %></p>
+          <% if audio_pronunciation %>
             <%= render "shared/audio_pronunciation_button",
                   audio_pronunciation: audio_pronunciation,
-                  button_class: "inline-flex h-10 w-10 items-center justify-center rounded-full border border-amber-300/40 bg-amber-400/10 text-amber-300 transition-colors hover:bg-amber-400/20 hover:text-amber-200",
                   label: "Play audio for #{@dictionary_entry.text}" %>
-          </div>
-        <% end %>
+          <% end %>
+        </div>
+        <p class="meta">
+          <%= @user_learning ? @user_learning.state.humanize : "Not started" %>
+          ·
+          <% if @dictionary_entry.frequency_rank.present? %>
+            Frequency rank <%= @dictionary_entry.frequency_rank %>
+          <% else %>
+            Frequency rank not known
+          <% end %>
+        </p>
       </div>
+    </div>
+  </header>
 
-      <%# Right: learning state badge %>
-      <div class="text-right shrink-0 mt-1">
-        <% if @user_learning %>
-          <span class="de-mono inline-block px-3 py-1 rounded-full border text-xs tracking-widest de-state-<%= @user_learning.state %>">
-            <%= @user_learning.state.upcase %>
-          </span>
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-8 items-start">
+
+    <div class="flex flex-col gap-8 min-w-0">
+      <section class="section flow">
+        <h2>Definitions</h2>
+        <ol class="list-decimal pl-6 flow">
+          <% @meanings.each do |meaning| %>
+            <li>
+              <%= meaning.text %>
+              <% if pinyins.many? %>
+                <span class="caption">(<%= meaning.pinyin %>)</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+
+      <section class="section">
+        <%= render "shared/radical_breakdown_panel", radical_breakdown: @radical_breakdown %>
+      </section>
+
+      <% if @stroke_order_diagrams.any? %>
+        <section class="section">
+          <%= render "shared/stroke_order_panel", stroke_order_diagrams: @stroke_order_diagrams %>
+        </section>
+      <% end %>
+
+      <section class="section flow">
+        <h2>Vocabulary sets</h2>
+        <% if @dictionary_entry.tags.any? %>
+          <ul class="flow">
+            <% @dictionary_entry.tags.each do |tag| %>
+              <li><%= link_to [ tag.parent&.name, tag.name ].compact.join(" › "), tag_path(tag) %></li>
+            <% end %>
+          </ul>
         <% else %>
-          <span class="de-mono inline-block px-3 py-1 rounded-full border text-xs tracking-widest de-state-unstarted">
-            NOT STARTED
-          </span>
+          <p class="hint">Not in any vocabulary set.</p>
         <% end %>
-        <% if @dictionary_entry.frequency_rank.present? %>
-          <p class="de-mono text-[11px] text-gray-400 mt-3">FREQUENCY #<%= @dictionary_entry.frequency_rank %></p>
-        <% else %>
-          <p class="de-mono text-[11px] text-gray-600 mt-3">FREQUENCY N/A</p>
-        <% end %>
-      </div>
-
+      </section>
     </div>
 
-    <% source_names = @meanings.map { |m| m.source&.name }.compact.uniq %>
-    <div class="mt-5 pt-4 border-t border-gray-700/40">
-      <p class="de-mono text-[10px] text-gray-700 tracking-[0.15em] uppercase">
-        <% if source_names.any? %>
-          Source: <%= source_names.join(", ") %>
-          &ensp;·&ensp;
-        <% end %>
-        Entry #<%= @dictionary_entry.id %>
-      </p>
-    </div>
-  </div>
-
-  <%# ── Definitions + Progress (side by side on wide screens) %>
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-
-    <%# Definitions — 2 cols %>
-    <div class="lg:col-span-2 bg-gray-800/40 border border-gray-700/40 rounded-xl p-6">
-      <h2 class="de-lora text-[10px] text-red-500 uppercase tracking-[0.2em] font-semibold mb-4">
-        Definitions
-      </h2>
-      <ol class="space-y-3">
-        <% @meanings.each_with_index do |meaning, i| %>
-          <li class="flex gap-3">
-            <span class="de-mono text-[11px] text-gray-600 pt-[3px] w-5 shrink-0 text-right select-none">
-              <%= i + 1 %>.
-            </span>
-            <p class="de-lora text-gray-200 text-[1.1rem] leading-snug"><%= meaning.text %></p>
-          </li>
-        <% end %>
-      </ol>
-    </div>
-
-    <%# Learning progress — 1 col %>
-    <div class="bg-gray-800/40 border border-gray-700/40 rounded-xl p-6">
-      <h2 class="de-lora text-[10px] text-red-500 uppercase tracking-[0.2em] font-semibold mb-4">
-        Progress
-      </h2>
+    <aside class="panel flow" aria-labelledby="progress-heading">
+      <h2 id="progress-heading">Progress</h2>
 
       <% if @user_learning %>
-        <div class="space-y-5">
+        <%# Load once so first(5), any?, size, each all reuse cached records %>
+        <% @review_logs.load %>
+        <% recent_ease = @review_logs.first(5).map(&:ease) %>
+        <% avg_ease = recent_ease.any? ? recent_ease.sum.to_f / recent_ease.size : nil %>
 
+        <% if avg_ease && avg_ease < 2.0 %>
           <div>
-            <p class="de-mono text-[10px] text-gray-600 uppercase tracking-wider mb-1.5">Status</p>
-            <span class="de-mono inline-block px-2.5 py-1 rounded-full border text-[11px] tracking-wide de-state-<%= @user_learning.state %>">
-              <%= @user_learning.state %>
-            </span>
+            <p class="status status--attention">Struggling</p>
+            <p class="hint">Mostly Again or Hard in recent reviews.</p>
           </div>
+        <% elsif avg_ease && avg_ease < 2.5 %>
+          <div>
+            <p class="font-bold">Needs practice</p>
+            <p class="hint">More Hard ratings than Good recently.</p>
+          </div>
+        <% end %>
 
-          <%# Load once so first(5), any?, size, each all reuse cached records %>
-          <% @review_logs.load %>
-          <%# Struggling indicator — derived from last 5 reviews %>
-          <% recent_ease = @review_logs.first(5).map(&:ease) %>
-          <% if recent_ease.any? %>
-            <% avg_ease = recent_ease.sum.to_f / recent_ease.size %>
-            <% if avg_ease < 2.0 %>
-              <div class="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
-                <span class="text-red-400 mt-0.5 text-xs leading-none select-none">▲</span>
-                <div>
-                  <p class="de-mono text-[11px] text-red-400 tracking-wide">Struggling</p>
-                  <p class="de-mono text-[10px] text-red-400/60 mt-0.5">Mostly Again / Hard in recent reviews</p>
-                </div>
-              </div>
-            <% elsif avg_ease < 2.5 %>
-              <div class="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25">
-                <span class="text-amber-400 mt-0.5 text-xs leading-none select-none">▲</span>
-                <div>
-                  <p class="de-mono text-[11px] text-amber-400 tracking-wide">Needs practice</p>
-                  <p class="de-mono text-[10px] text-amber-400/60 mt-0.5">More Hard ratings than Good recently</p>
-                </div>
-              </div>
-            <% end %>
-          <% end %>
+        <dl class="facts">
+          <dt>Status</dt>
+          <dd><%= @user_learning.state.humanize %></dd>
 
           <% if @user_learning.next_due %>
-            <%
-              days = (@user_learning.next_due.to_date - Time.zone.today).to_i
-              urgency_class = days < 0 ? "text-red-400" : days == 0 ? "text-amber-400" : "text-gray-500"
-              urgency_label = days < 0 ? "#{days.abs}d overdue" : days == 0 ? "due today" : "in #{days}d"
-            %>
-            <div>
-              <p class="de-mono text-[10px] text-gray-600 uppercase tracking-wider mb-1">Next Review</p>
-              <p class="de-mono text-sm text-gray-300"><%= @user_learning.next_due.strftime("%-d %b %Y") %></p>
-              <p class="de-mono text-[11px] mt-0.5 <%= urgency_class %>"><%= urgency_label %></p>
-            </div>
+            <% days = (@user_learning.next_due.to_date - Time.zone.today).to_i %>
+            <dt>Next review</dt>
+            <dd>
+              <%= @user_learning.next_due.strftime("%-d %b %Y") %><br>
+              <% if days.negative? %>
+                <span class="status status--attention"><%= pluralize(days.abs, "day") %> overdue</span>
+              <% elsif days.zero? %>
+                <span class="meta">Due today</span>
+              <% else %>
+                <span class="meta">In <%= pluralize(days, "day") %></span>
+              <% end %>
+            </dd>
           <% end %>
 
           <% if @user_learning.last_interval %>
-            <div>
-              <p class="de-mono text-[10px] text-gray-600 uppercase tracking-wider mb-1">Interval</p>
-              <p class="de-mono text-sm text-gray-300">
-                <%= @user_learning.last_interval %> day<%= @user_learning.last_interval == 1 ? "" : "s" %>
-              </p>
-            </div>
+            <dt>Interval</dt>
+            <dd><%= pluralize(@user_learning.last_interval, "day") %></dd>
           <% end %>
+        </dl>
 
-          <% if @review_logs.any? %>
-            <div>
-              <p class="de-mono text-[10px] text-gray-600 uppercase tracking-wider mb-2">
-                Review history
-                <span class="text-gray-700 normal-case tracking-normal">(last <%= @review_logs.size %>)</span>
-              </p>
-              <%# Ease legend — coloured dots are decorative, text labels carry the meaning %>
-              <div class="de-mono text-[9px] text-gray-700 flex gap-3 mb-2">
-                <span><span aria-hidden="true" class="inline-block w-2 h-2 rounded-full de-ease-1 mr-0.5"></span>again</span>
-                <span><span aria-hidden="true" class="inline-block w-2 h-2 rounded-full de-ease-2 mr-0.5"></span>hard</span>
-                <span><span aria-hidden="true" class="inline-block w-2 h-2 rounded-full de-ease-3 mr-0.5"></span>good</span>
-                <span><span aria-hidden="true" class="inline-block w-2 h-2 rounded-full de-ease-4 mr-0.5"></span>easy</span>
-              </div>
-              <%# Dot timeline — newest first, left to right %>
-              <div class="flex flex-wrap gap-1.5">
-                <% @review_logs.each do |log| %>
-                  <span role="img"
-                        aria-label="<%= %w[_ Again Hard Good Easy][log.ease] %>, <%= log.created_at.strftime('%-d %b %Y') %>"
-                        class="inline-block w-2.5 h-2.5 rounded-full de-ease-<%= log.ease %>">
-                  </span>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-
-        </div>
-      <% else %>
-        <div class="py-4 text-center">
-          <p class="de-lora text-gray-500 italic text-sm">No learning record yet</p>
-          <p class="de-mono text-[11px] text-gray-600 mt-1 leading-snug">
-            Start a learn session<br>to begin tracking progress
-          </p>
-        </div>
-      <% end %>
-    </div>
-
-  </div>
-
-  <%# ── Vocabulary Sets / Tags ─────────────────────────────── %>
-  <div class="bg-gray-800/40 border border-gray-700/40 rounded-xl p-6 mb-4">
-    <h2 class="de-lora text-[10px] text-red-500 uppercase tracking-[0.2em] font-semibold mb-4">
-      Vocabulary Sets
-    </h2>
-    <% if @dictionary_entry.tags.any? %>
-      <div class="flex flex-wrap gap-2">
-        <% @dictionary_entry.tags.each do |tag| %>
-          <%= link_to tag_path(tag), class: "group" do %>
-            <div class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-600/40 bg-gray-700/25 hover:border-red-500/40 hover:bg-gray-700/50 transition-all">
-              <% if tag.parent %>
-                <span class="de-mono text-[11px] text-gray-500 group-hover:text-gray-400 transition-colors">
-                  <%= tag.parent.name %>
-                </span>
-                <span class="text-gray-600 text-xs mx-0.5">›</span>
-              <% end %>
-              <span class="de-mono text-[11px] text-gray-300 group-hover:text-red-300 transition-colors">
-                <%= tag.name %>
-              </span>
-            </div>
-          <% end %>
+        <% if @review_logs.any? %>
+          <h3>Review history</h3>
+          <p class="caption">Last <%= pluralize(@review_logs.size, "review") %>, newest first.</p>
+          <ul class="flex flex-wrap gap-1.5 list-none" aria-label="Review outcomes, newest first">
+            <% @review_logs.each do |log| %>
+              <li class="ease-dot ease-dot--<%= log.ease %>"
+                  title="<%= %w[_ Again Hard Good Easy][log.ease] %>, <%= log.created_at.strftime('%-d %b %Y') %>">
+                <span class="sr-only"><%= %w[_ Again Hard Good Easy][log.ease] %>, <%= log.created_at.strftime('%-d %b %Y') %></span>
+              </li>
+            <% end %>
+          </ul>
+          <ul class="caption flex flex-wrap gap-x-4 list-none" aria-hidden="true">
+            <% %w[Again Hard Good Easy].each_with_index do |label, i| %>
+              <li class="flex items-center gap-1.5"><span class="ease-dot ease-dot--<%= i + 1 %>"></span><%= label %></li>
+            <% end %>
+          </ul>
         <% end %>
-      </div>
-    <% else %>
-      <p class="de-lora text-gray-600 italic text-sm">No vocabulary sets assigned</p>
-    <% end %>
-  </div>
-
-  <%# ── Character enrichment ─────────────────────────────── %>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-
-    <div class="bg-gray-800/40 border border-gray-700/40 rounded-xl p-6">
-      <h2 class="de-lora text-[10px] text-red-500 uppercase tracking-[0.2em] font-semibold mb-3">
-        Radical Breakdown
-      </h2>
-      <%= render "shared/radical_breakdown_panel", radical_breakdown: @radical_breakdown %>
-    </div>
-
-    <% if @stroke_order_diagrams.any? %>
-      <div class="bg-gray-800/40 border border-gray-700/40 rounded-xl p-6">
-        <h2 class="de-lora text-[10px] text-red-500 uppercase tracking-[0.2em] font-semibold mb-3">
-          Stroke Order
-        </h2>
-        <%= render "shared/stroke_order_panel", stroke_order_diagrams: @stroke_order_diagrams %>
-      </div>
-    <% else %>
-      <div class="de-future rounded-xl p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="de-lora text-[10px] text-gray-600 uppercase tracking-[0.2em] font-semibold">
-            Similar Characters
-          </h2>
-          <span class="de-mono text-[9px] text-gray-700 border border-gray-700/60 rounded px-1.5 py-0.5 tracking-widest">
-            SOON
-          </span>
-        </div>
-        <p class="de-lora text-gray-600 text-sm italic leading-relaxed">
-          Characters sharing components or pronunciation.
-        </p>
-      </div>
-    <% end %>
-
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-    <div class="de-future rounded-xl p-6">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="de-lora text-[10px] text-gray-600 uppercase tracking-[0.2em] font-semibold">
-          Example Sentences
-        </h2>
-        <span class="de-mono text-[9px] text-gray-700 border border-gray-700/60 rounded px-1.5 py-0.5 tracking-widest">
-          SOON
-        </span>
-      </div>
-      <p class="de-lora text-gray-600 text-sm italic leading-relaxed">
-        Contextual examples from literature and everyday usage.
-      </p>
-    </div>
-
-    <div class="<%= audio_pronunciation ? "bg-gray-800/40 border border-gray-700/40" : "de-future" %> rounded-xl p-6">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="de-lora text-[10px] <%= audio_pronunciation ? "text-red-500" : "text-gray-600" %> uppercase tracking-[0.2em] font-semibold">
-          Pronunciation
-        </h2>
-        <% unless audio_pronunciation %>
-          <span class="de-mono text-[9px] text-gray-700 border border-gray-700/60 rounded px-1.5 py-0.5 tracking-widest">
-            SOON
-          </span>
-        <% end %>
-      </div>
-
-      <% if audio_pronunciation %>
-        <div class="flex items-center gap-3">
-          <%= render "shared/audio_pronunciation_button",
-                audio_pronunciation: audio_pronunciation,
-                label: "Play audio for #{@dictionary_entry.text}" %>
-          <div>
-            <p class="de-lora text-gray-200 text-sm">Tap to hear the entry pronounced.</p>
-            <p class="de-mono text-[10px] text-gray-500 mt-1 uppercase tracking-[0.15em]">
-              <%= audio_pronunciation.source %> · <%= audio_pronunciation.locale %>
-            </p>
-          </div>
-        </div>
       <% else %>
-        <p class="de-lora text-gray-600 text-sm italic leading-relaxed">
-          Audio recording of native speaker pronunciation.
-        </p>
+        <p>Not started</p>
+        <p class="hint">Start a learn session to begin tracking progress.</p>
       <% end %>
-    </div>
+    </aside>
 
   </div>
 
-</div>
+  <p class="caption">
+    <% if source_names.any? %>
+      Definitions from <%= source_names.to_sentence %>.
+    <% end %>
+    <% if audio_pronunciation %>
+      Audio from <%= audio_pronunciation.source %> (<%= audio_pronunciation.locale %>).
+    <% end %>
+    Entry <%= @dictionary_entry.id %>.
+  </p>
+</article>
