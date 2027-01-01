@@ -8,9 +8,11 @@
 #
 # What is removed:
 #   storage/development.sqlite3   — the main app database
-#   tmp/cedict/                   — downloaded CC-CEDICT archive and file
-#   tmp/hsk_2/                    — downloaded HSK 2.0 vocab files
-#   tmp/hsk_3/                    — downloaded HSK 3.0 vocab files
+#   storage/??/                   — Active Storage files (pronunciation audio)
+#                                   attached to records in that database
+#   tmp/                          — files downloaded by provisioning: cedict,
+#                                   hsk_2, hsk_3, kaikki (Wiktionary), unihan,
+#                                   makemeahanzi, audio, frequency
 #
 # What is NOT removed:
 #   tmp/anki/                     — your personal Anki collection (manual copy)
@@ -37,11 +39,24 @@ FileUtils.chdir APP_ROOT do
   # multi-DB SQLite setup can also drop the test database.
   remove "storage/development.sqlite3"
 
+  puts "\n== Removing Active Storage files =="
+  # The Disk service keeps blobs in two-character directories under storage/.
+  Dir.glob(File.join(APP_ROOT, "storage", "*")).sort.each do |path|
+    next unless File.directory?(path) && File.basename(path).match?(/\A[0-9a-z]{2}\z/)
+
+    remove File.join("storage", File.basename(path))
+  end
+
   puts "\n== Removing downloaded data files =="
   remove "tmp/cedict.zip"
   remove "tmp/cedict"
   remove "tmp/hsk_2"
   remove "tmp/hsk_3"
+  remove "tmp/kaikki_chinese.jsonl.gz"
+  remove "tmp/unihan"
+  remove "tmp/makemeahanzi"
+  remove "tmp/audio"
+  remove "tmp/frequency"
 
   puts "\n== Teardown complete =="
   puts "Run bin/bootstrap to reimport all data from scratch."
