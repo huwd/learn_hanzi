@@ -1,84 +1,87 @@
-<div class="flex-grow">
+<% content_for :title, "#{@entry_tag.name} — Learn Hanzi" %>
 
+<div class="w-full flow">
   <% if @entry_tag.ancestors.any? %>
-    <nav aria-label="breadcrumb" class="mb-4 text-sm text-gray-500 dark:text-gray-400 flex flex-wrap items-center gap-1">
-      <%= link_to "Vocabulary", tags_path, class: "hover:underline text-blue-500" %>
-      <% @entry_tag.ancestors.each do |ancestor| %>
-        <span aria-hidden="true">/</span>
-        <%= link_to ancestor.name, tag_path(ancestor), class: "hover:underline text-blue-500" %>
-      <% end %>
-      <span aria-hidden="true">/</span>
-      <span class="text-gray-700 dark:text-gray-300 font-medium"><%= @entry_tag.name %></span>
+    <nav aria-label="breadcrumb" class="caption">
+      <ol class="flex flex-wrap items-center gap-2 list-none">
+        <li><%= link_to "Vocabulary", tags_path %></li>
+        <% @entry_tag.ancestors.each do |ancestor| %>
+          <li aria-hidden="true">›</li>
+          <li><%= link_to ancestor.name, tag_path(ancestor) %></li>
+        <% end %>
+        <li aria-hidden="true">›</li>
+        <li aria-current="page"><%= @entry_tag.name %></li>
+      </ol>
     </nav>
   <% end %>
 
-  <div class="flex items-center gap-4 mb-6">
-    <h1 class="text-4xl font-extrabold text-gray-800 dark:text-gray-200"><%= @entry_tag.name %></h1>
-    <% if @learning_due_count > 0 || @review_due_count > 0 %>
-      <div class="flex items-center gap-3 text-sm">
+  <header class="page-title">
+    <h1><%= @entry_tag.name %></h1>
+  </header>
+
+  <% if @learning_due_count > 0 || @review_due_count > 0 %>
+    <div class="flex flex-wrap items-center gap-4">
+      <p>
         <% if @learning_due_count > 0 %>
-          <span class="font-medium text-amber-600 dark:text-amber-400"><%= @learning_due_count %> in progress</span>
+          <strong><%= @learning_due_count %> in progress</strong>
         <% end %>
+        <% if @learning_due_count > 0 && @review_due_count > 0 %> · <% end %>
         <% if @review_due_count > 0 %>
-          <span class="font-medium text-blue-600 dark:text-blue-400"><%= @review_due_count %> to review</span>
+          <strong><%= @review_due_count %> to review</strong>
         <% end %>
-        <%= link_to "Start \u2192", review_path(tag_id: @entry_tag.id),
-              class: "font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors" %>
-      </div>
-    <% end %>
-  </div>
+      </p>
+      <%= link_to "Review this list", review_path(tag_id: @entry_tag.id), class: "button button--primary" %>
+    </div>
+  <% end %>
 
   <% if @entry_tag.children.any? %>
-    <div class="mb-6">
-      <ul class="pl-0 list-none">
-        <% @entry_tag.children.each do |child_tag| %>
-          <li class="mb-2">
-            ↪ <%= link_to child_tag.name, tag_path(child_tag), class: "text-blue-500 hover:underline" %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
+    <ul class="flex flex-wrap gap-x-4 gap-y-1 list-none" aria-label="Sub-lists">
+      <% @entry_tag.children.each do |child_tag| %>
+        <li><%= link_to child_tag.name, tag_path(child_tag) %></li>
+      <% end %>
+    </ul>
   <% end %>
 
   <% @states.each do |key, label| %>
     <% entries_in_state = @dictionary_entries_grouped[key] || [] %>
     <% unless entries_in_state.empty? %>
-      <div class="flex items-baseline gap-4 mb-6">
-        <h2 class="text-4xl font-extrabold text-gray-800 dark:text-gray-200"><%= label %></h2>
-        <% if key == :new_entries %>
-          <%= link_to review_path(tag_id: @entry_tag.id),
-                class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors" do %>
-            Learn these &rarr;
-          <% end %>
-        <% end %>
-      </div>
-      <% if key == :new_entries %>
-        <div class="mb-4">
-          <%= form_with url: tag_path(@entry_tag), method: :get, local: true, class: "inline-flex items-center gap-2" do |f| %>
-            <label for="order" class="text-sm text-gray-600 dark:text-gray-300">Order</label>
-            <%= f.select :order,
-                  options_for_select(@order_options.map { |value, label_text| [ label_text, value ] }, @order),
-                  {},
-                  class: "rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 py-1 text-sm text-gray-800 dark:text-gray-100",
-                  onchange: "this.form.requestSubmit()" %>
+      <section class="section flow" aria-labelledby="<%= key %>-heading">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="<%= key %>-heading"><%= label %> <span class="caption">· <%= entries_in_state.size %></span></h2>
+          <% if key == :new_entries %>
+            <div class="flex flex-wrap items-center gap-4">
+              <%= form_with url: tag_path(@entry_tag), method: :get, local: true, class: "flex items-center gap-2" do |f| %>
+                <label for="order" class="font-bold">Order</label>
+                <%= f.select :order,
+                      options_for_select(@order_options.map { |value, label_text| [ label_text, value ] }, @order),
+                      {},
+                      class: "input",
+                      onchange: "this.form.requestSubmit()" %>
+              <% end %>
+              <%= link_to "Learn these", review_path(tag_id: @entry_tag.id), class: "button" %>
+            </div>
           <% end %>
         </div>
-      <% end %>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-7 mb-6">
-        <% entries_in_state.each.with_index(1) do |entry, index| %>
-          <%= link_to dictionary_entry_path(entry.id), class: "relative bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 text-center" do %>
-            <span class="absolute top-0 left-0 text-xs text-gray-500 dark:text-gray-400 p-1"><%= index %></span>
-            <% if @due_entry_ids.include?(entry.id) %>
-              <span class="due-indicator absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            <% end %>
-            <% if entry.frequency_rank.present? %>
-              <span class="absolute bottom-1 right-1 text-[10px] text-gray-500 dark:text-gray-400">#<%= entry.frequency_rank %></span>
-            <% end %>
-            <p class="text-2xl font-bold text-gray-800 dark:text-gray-200"><%= entry.text %></p>
+
+        <ol class="char-grid">
+          <% entries_in_state.each.with_index(1) do |entry, index| %>
+            <li>
+              <%= link_to dictionary_entry_path(entry.id), class: "char-tile" do %>
+                <span class="char-tile__index" aria-hidden="true"><%= index %></span>
+                <span class="char-tile__text" lang="zh"><%= entry.text %></span>
+                <% if @due_entry_ids.include?(entry.id) %>
+                  <span class="due-indicator"><span class="sr-only">due for review</span></span>
+                <% end %>
+                <% if entry.frequency_rank.present? %>
+                  <span class="char-tile__rank">
+                    <span class="sr-only">frequency rank</span>#<%= entry.frequency_rank %>
+                  </span>
+                <% end %>
+              <% end %>
+            </li>
           <% end %>
-        <% end %>
-      </div>
+        </ol>
+      </section>
     <% end %>
   <% end %>
-
 </div>

@@ -1,22 +1,24 @@
-<div class="flex-grow">
-  <h1 class="text-4xl font-extrabold text-gray-800 dark:text-gray-200 mb-6">Vocabulary</h1>
+<% content_for :title, "Vocabulary lists — Learn Hanzi" %>
 
-  <ul class="list-none pl-0">
+<div class="w-full flow max-w-[var(--measure)]">
+  <header class="page-title">
+    <h1>Vocabulary</h1>
+  </header>
+
+  <ul class="rule-list">
     <% @entry_tags.each do |entry_tag| %>
-      <li class="mb-4">
-        <div class="flex items-baseline gap-3">
-          <%= link_to entry_tag.name, tag_path(entry_tag), class: "text-blue-500 hover:underline font-medium" %>
+      <li class="flow">
+        <p>
+          <strong><%= link_to entry_tag.name, tag_path(entry_tag) %></strong>
           <% if entry_tag.children.any? %>
-            <span class="text-sm text-gray-400"><%= pluralize(entry_tag.children.size, "sub-list") %></span>
+            <span class="caption">· <%= pluralize(entry_tag.children.size, "sub-list") %></span>
           <% end %>
-        </div>
+        </p>
 
         <% unless entry_tag.children.empty? %>
-          <ul class="mt-1 pl-4">
+          <ul class="flex flex-wrap gap-x-4 gap-y-1 list-none">
             <% entry_tag.children.each do |child_tag| %>
-              <li class="mb-1">
-                ↪ <%= link_to child_tag.name, tag_path(child_tag), class: "text-blue-500 hover:underline" %>
-              </li>
+              <li><%= link_to child_tag.name, tag_path(child_tag) %></li>
             <% end %>
           </ul>
         <% end %>
