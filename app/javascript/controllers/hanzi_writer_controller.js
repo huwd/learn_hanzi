@@ -16,10 +16,15 @@ export default class extends Controller {
 
     this.redrawIfMoved = this.redrawIfMoved.bind(this)
     document.addEventListener("turbo:load", this.redrawIfMoved)
+
+    this.colourScheme = window.matchMedia("(prefers-color-scheme: dark)")
+    this.applyThemeColours = this.applyThemeColours.bind(this)
+    this.colourScheme.addEventListener("change", this.applyThemeColours)
   }
 
   disconnect() {
     document.removeEventListener("turbo:load", this.redrawIfMoved)
+    this.colourScheme?.removeEventListener("change", this.applyThemeColours)
     this.teardownWriters()
   }
 
@@ -89,15 +94,16 @@ export default class extends Controller {
       medians: JSON.parse(element.dataset.medians)
     }
 
+    const colours = this.themeColours()
     const writer = HanziWriter.create(element, element.dataset.character, {
       width: 192,
       height: 192,
       padding: 12,
       showCharacter: false,
       showOutline: true,
-      strokeColor: "#f8fafc",
-      outlineColor: "#6b7280",
-      highlightColor: "#f8fafc",
+      strokeColor: colours.ink,
+      outlineColor: colours.ruleFaint,
+      highlightColor: colours.accent,
       strokeAnimationSpeed: 1.2,
       delayBetweenStrokes: 180,
       strokeFadeDuration: 0,
@@ -107,5 +113,28 @@ export default class extends Controller {
     })
 
     return { writer, payload }
+  }
+
+  // Follow a switch between light and dark mode while the page is open.
+  applyThemeColours() {
+    const colours = this.themeColours()
+
+    this.writerRecords.forEach(({ writer }) => {
+      writer.updateColor?.("strokeColor", colours.ink)
+      writer.updateColor?.("outlineColor", colours.ruleFaint)
+      writer.updateColor?.("highlightColor", colours.accent)
+    })
+  }
+
+  // Read the house colour tokens so strokes follow light and dark mode.
+  themeColours() {
+    const style = getComputedStyle(document.documentElement)
+    const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback
+
+    return {
+      ink: token("--ink", "#111111"),
+      ruleFaint: token("--rule-faint", "#c5ccd6"),
+      accent: token("--accent", "#2b4fb8")
+    }
   }
 }
