@@ -31,19 +31,19 @@ jobs:
           [ "$missing" -eq 0 ]
 
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Enroll runner in Cloudflare One via WARP
-        uses: Boostport/setup-cloudflare-warp@1a6a55dc16c68abe496dd85bd413d86cc5d794d8 # v1.19.0
+        uses: Boostport/setup-cloudflare-warp@v1.19.0
         with:
           organization: ${{ vars.CLOUDFLARE_TEAM }}
           auth_client_id: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           auth_client_secret: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
 
       - name: Log in to private registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        uses: docker/login-action@v4.8.0
         with:
           registry: ${{ vars.REGISTRY }}
           username: ${{ secrets.REGISTRY_USERNAME }}
@@ -51,7 +51,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        uses: docker/metadata-action@v6.2.0
         with:
           images: ${{ vars.REGISTRY }}/learn_hanzi
           tags: |
@@ -63,7 +63,7 @@ jobs:
         run: echo "version=$(cat .ruby-version)" >> "$GITHUB_OUTPUT"
 
       - name: Build and push image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           push: true
