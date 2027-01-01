@@ -47,12 +47,36 @@ uses_re="^[[:space:]]*-?[[:space:]]*uses:[[:space:]]*${q}"
 uses_re+="([^[:space:]'\"#]+)${q}"
 uses_re+="[[:space:]]*(#[[:space:]]*([^[:space:]]+))?"
 
+# Any other line that sets a `uses` key, such as a flow mapping
+# (`- {uses: owner/repo@v1}`) or a quoted key, is one the pattern above
+# cannot read. It fails as UNPARSED rather than being skipped, so a step's
+# formatting cannot bypass the checks. This errs towards failing: a run:
+# script line containing `"uses:` also matches.
+any_uses_re="(^|[[:space:]{,])['\"]?uses['\"]?[[:space:]]*:"
+
+unparsed() { # line -> UNPARSED row, with leading space trimmed
+  printf 'UNPARSED\t%s\t-\t-\t-\t-\n' "${1#"${1%%[![:space:]]*}"}"
+}
+
 printf 'STATUS\tTARGET\tPINNED\tPINNED_DATE\tLATEST\tLATEST_DATE\n'
 while IFS= read -r line; do
-  [[ $line =~ $uses_re ]] || continue
+  if ! [[ $line =~ $uses_re ]]; then
+    if [[ $line =~ $any_uses_re && ! $line =~ ^[[:space:]]*# ]]; then
+      unparsed "$line"
+      status=1
+    fi
+    continue
+  fi
   target=${BASH_REMATCH[1]}
   comment=${BASH_REMATCH[3]:-}
-  [[ $target == ./* || $target == docker://* || $target == '$/'* || $target != *@* ]] && continue
+  [[ $target == ./* || $target == docker://* || $target == '$/'* ]] && continue
+  # A remote action always has @ref. Without one the value was not read,
+  # for example a block scalar (`uses: >-`) with the action on the next line.
+  if [[ $target != *@* ]]; then
+    unparsed "$line"
+    status=1
+    continue
+  fi
   [[ $seen == *$'\n'"$target $comment"$'\n'* ]] && continue
   seen+="$target $comment"$'\n'
   name=${target%@*}
