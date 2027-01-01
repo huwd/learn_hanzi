@@ -1,17 +1,19 @@
 <% content_for :title, "Authorize application" %>
 
-<div class="max-w-md mx-auto w-full py-16">
-  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8">
-    <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">Authorize application</h2>
-    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
-      <strong class="text-gray-700 dark:text-gray-300"><%= @pre_auth.client.name %></strong>
-      is requesting access to your learn-hanzi data.
+<div class="w-full flow max-w-[var(--measure)]">
+  <header class="page-title">
+    <h1>Authorize application</h1>
+  </header>
+  <div class="flow">
+    <p>
+      <strong><%= @pre_auth.client.name %></strong>
+      is asking for access to your Learn Hanzi data.
     </p>
 
     <% if @pre_auth.scopes.count > 0 %>
-      <div class="mb-6">
-        <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">This will allow it to:</p>
-        <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 dark:text-gray-400">
+      <div class="flow">
+        <p class="font-bold">This will allow it to:</p>
+        <ul class="list-disc pl-6">
           <% @pre_auth.scopes.each do |scope| %>
             <li><%= t scope, scope: [ :doorkeeper, :scopes ] %></li>
           <% end %>
@@ -19,8 +21,8 @@
       </div>
     <% end %>
 
-    <div class="flex gap-4">
-      <%= form_tag oauth_authorization_path, method: :post, class: "flex-1", data: { turbo: false } do %>
+    <div class="button-group">
+      <%= form_tag oauth_authorization_path, method: :post, data: { turbo: false } do %>
         <%= hidden_field_tag :client_id, @pre_auth.client.uid, id: nil %>
         <%= hidden_field_tag :redirect_uri, @pre_auth.redirect_uri, id: nil %>
         <%= hidden_field_tag :state, @pre_auth.state, id: nil %>
@@ -30,9 +32,9 @@
         <%= hidden_field_tag :code_challenge, @pre_auth.code_challenge, id: nil %>
         <%= hidden_field_tag :code_challenge_method, @pre_auth.code_challenge_method, id: nil %>
         <%= submit_tag t("doorkeeper.authorizations.buttons.authorize"),
-              class: "w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-500 transition-colors cursor-pointer" %>
+              class: "button button--primary" %>
       <% end %>
-      <%= form_tag oauth_authorization_path, method: :delete, class: "flex-1", data: { turbo: false } do %>
+      <%= form_tag oauth_authorization_path, method: :delete, data: { turbo: false } do %>
         <%= hidden_field_tag :client_id, @pre_auth.client.uid, id: nil %>
         <%= hidden_field_tag :redirect_uri, @pre_auth.redirect_uri, id: nil %>
         <%= hidden_field_tag :state, @pre_auth.state, id: nil %>
@@ -42,7 +44,7 @@
         <%= hidden_field_tag :code_challenge, @pre_auth.code_challenge, id: nil %>
         <%= hidden_field_tag :code_challenge_method, @pre_auth.code_challenge_method, id: nil %>
         <%= submit_tag t("doorkeeper.authorizations.buttons.deny"),
-              class: "w-full px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer" %>
+              class: "button" %>
       <% end %>
     </div>
   </div>
