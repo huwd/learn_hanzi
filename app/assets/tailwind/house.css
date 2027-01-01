@@ -574,8 +574,16 @@
   /* Four equal answers; Good is the primary action. */
   .ease-buttons {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* minmax(0, …): a grid column's minimum is otherwise its content, so
+       four buttons with key hints would overflow a phone screen. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--s-3);
+  }
+
+  @media (max-width: 30rem) {
+    .ease-buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .ease-buttons form,
