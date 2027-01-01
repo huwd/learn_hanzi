@@ -1,15 +1,11 @@
 require "rails_helper"
 
 RSpec.describe "Signing in via the real OIDC stub", type: :system, real_oidc: true do
-  # The dropdown toggle and the Sign out button are clicked through
-  # click_until, which survives dropped native clicks (and a click landing
-  # before the `dropdown` Stimulus controller has attached, which likewise
-  # has no effect and is not retried by Capybara).
+  # Sign out is a button in the site header. It is clicked through
+  # click_until, which survives a dropped native click (not retried by
+  # Capybara) by falling back to an in-page click.
   def sign_out
-    click_until(find("[data-action='dropdown#toggle']")) do |wait|
-      page.has_css?("[data-dropdown-target='menu']", visible: true, wait: wait)
-    end
-    click_until(find_button("Sign out")) { |wait| page.has_link?("Login", wait: wait) }
+    click_until(find_button("Sign out")) { |wait| page.has_link?("Sign in", wait: wait) }
   end
 
   # Not using `expect { }.to change(User, :count)` here: the browser-driven
